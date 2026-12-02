@@ -49,68 +49,79 @@ const ERPsimEngine = (() => {
   ];
 
   // 3. OFFICIAL 8 RANDOM DISRUPTORS IN LOGISTICS SUSTAINABILITY (PRESET 3)
+  // Upgraded with BOTH Proactive Pre-Round Shields (derived from server GL/Purchase forensic audit) & 30s Reactive Counter-Plays
   const LOGISTICS_DISRUPTORS = [
     {
       id: 1,
       code: 'COLD_SPELL',
       name: 'Event 1: Cold Spell (Đợt Giá Rét)',
-      summary: '+5.0 kg CO₂e/unit cho 2 sản phẩm bị ảnh hưởng (cả V04 & V08); Giảm phạt Carbon vượt kho -300 kg/container (từ 500 còn 200 kg); Giảm Carbon năng lượng -25 kg/ngày.',
-      counterStrategy: 'Tăng giá bán (VK32 - Kênh 16) của 2 sản phẩm bị cộng +5kg CO₂e theo bảng giá tối ưu bên trên. Kiểm soát kỹ CO₂e/unit để không vượt ngưỡng 4.25 kg/unit làm tụt hạng AAA+.'
+      summary: '+5.0 kg CO₂e/unit cho 2 mã bị trúng xúc xắc (cả V04 & V08); Giảm phạt CO₂ vượt kho -300 kg/container (500 → 200 kg); Giảm CO₂ năng lượng -25 kg/ngày.',
+      preShield: 'Không đặt PO dự trữ mù ở Ngày 8–10 cuối hiệp trước; giữ biên độ tồn kho gọn để khi dính +5kg/hộp không bị đội chỉ số CO₂e/unit Sold.',
+      counterStrategy: 'Tăng giá VK32 vừa đủ (~17–19% trần an toàn của Dashboard, tránh kịch trần +24% làm ế hàng ứ kho như R4!) và giảm ~15% lượng nhập 2 mã bị dính để bảo vệ cổng xanh AAA+.'
     },
     {
       id: 2,
       code: 'CARBON_DECREE',
       name: 'Event 2: Carbon Decree (Sắc Lệnh Tăng Thuế Carbon)',
-      summary: 'Thuế Carbon tăng vọt thêm +€0.20 / kg CO₂e; Phát thải năng lượng mua ngoài giảm -50 kg/ngày (còn 50 kg/ngày).',
-      counterStrategy: 'Cập nhật ngay 6 giá VK32 mới để chuyển 100% thuế Carbon sang người mua. Giãn chu kỳ chuyển kho ZMB1B lên 3 ngày/lần và gom đơn PO lớn (≥ 1,500 hộp/đơn).'
+      summary: 'Thuế Carbon nhảy vọt +€0.20 / kg CO₂e (ví dụ từ €0.10 lên €0.30/kg hoặc €0.15 lên €0.35/kg); CO₂ năng lượng mua ngoài giảm -50 kg/ngày.',
+      preShield: 'Bỏ tích Sales from SLoc 03 ngay từ Hiệp 1 Ngày 1 và duy trì kỷ luật gộp tối đa 2 PO/hiệp (tiết kiệm hàng ngàn kg CO₂ vận tải).',
+      counterStrategy: 'Bấm Copy 6 Giá VK32 mới ngay Ngày 1 để chuyển thuế Carbon sang giá bán. Đổi ZMB1B Scheduling = 3 days và gom đơn PO lớn (≥ 1,600 hộp/lần).'
     },
     {
       id: 3,
       code: 'SUPPLIER_DISRUPTION',
       name: 'Event 3: Supplier Disruption (Đứt Gãy Chuỗi Cung Ứng NCC)',
-      summary: 'Nhà cung cấp bị dính xúc xắc (V04 hoặc V08) bị phạt thêm +2.50 kg CO₂e/unit và +200 kg CO₂e/PO.',
-      counterStrategy: 'Xem khuyến nghị Gộp PO ở cột CHỌN NCC (ZME12): nếu V04 bị dính khiến CO₂/unit vọt cao hoặc thuế Carbon ≥ €0.40/kg, cân nhắc chuyển toàn bộ sang V08 để giữ chuẩn xanh AAA+.'
+      summary: 'Nhà cung cấp trúng xúc xắc (V04 hoặc V08) bị cộng phạt +2.50 kg CO₂e/unit và +200 kg CO₂e/PO.',
+      preShield: 'Ngừng đặt PO ở Ngày 8–10 cuối hiệp để đầu hiệp mới tự do đổi NCC trong ZME12 ngay Ngày 1 mà không bị kẹt đơn giá/CO₂ cũ.',
+      counterStrategy: 'Nếu V04 bị dính (+2.5kg → 3.7kg/u làm mất lá chắn xanh CO2DLIMPCT +€1M hoặc khi thuế Carbon ≥ €0.30/kg): Đổi cả 6 mã sang V08 trong ZME12 → bấm Assign Source of Supply & đặt sớm hơn 1.5 ngày!'
     },
     {
       id: 4,
       code: 'HUB_GRIDLOCK',
       name: 'Event 4: Hub Gridlock (Tắc Nghẽn Kho Tổng 03)',
-      summary: 'Bán trực tiếp từ Kho tổng 03 bị cộng thêm +300 kg CO₂e/Sales Order (tổng 600 kg/đơn!). Chuyển kho nội bộ (ZMB1B) bị cộng +100 kg CO₂e/transfer (tổng 150 kg). Mua hàng PO bị cộng +100 kg CO₂e/PO.',
-      counterStrategy: 'TUYỆT ĐỐI BỎ TÍCH Sales from SLoc 03 trong ZMB1B. Giãn Scheduling trong ZMB1B ra 3 ngày/lần và gom PO thật lớn (3–4 ngày/lần).'
+      summary: 'Bán trực tiếp từ Kho 03 bị phạt +300 kg CO₂e/đơn (tổng 600 kg + €350/đơn!). Chuyển kho ZMB1B +100 kg/chuyến (tổng 150 kg). Đơn PO +100 kg/PO.',
+      preShield: 'Luôn tắt Sales from SLoc 03 từ đầu trận và đẩy 75–80% tồn kho ra sẵn 3 kho miền (03N, 03S, 03W).',
+      counterStrategy: 'Giãn ngay ZMB1B Scheduling = 3 days (giảm 1/3 số chuyến xe chuyển kho) và nâng Phủ hàng lên +1 ngày để gom PO lớn (chỉ 2 PO/hiệp).'
     },
     {
       id: 5,
       code: 'SYSTEM_GLITCH',
       name: 'Event 5: System Glitch (Lỗi Hệ Thống Khóa Báo Cáo)',
-      summary: 'Khóa ngẫu nhiên các nhóm báo cáo (Inventory ZMB52, Sales ZVC2/ZVA05, hoặc Procurement ZME2N). Mở khóa trong ZITM tốn €5,000 / báo cáo.',
-      counterStrategy: 'KHÔNG TỐN €5,000 mở khóa! Dùng ngay T-code chuẩn MD07 (Collective Access -> Plant = Mã đội) để xem cả Stock lẫn POitem miễn phí €0, hoặc dùng cổng OData (ZODATA).'
+      summary: 'Khóa ngẫu nhiên các báo cáo Z (ZMB52, ZME2N, ZVC2, ZVA05) và ô Fiori SSB (tài khoản 770001..770018). Mua mở khóa trong ZITM mất €5,000/báo cáo.',
+      preShield: 'Dán ZVA05 vào Dashboard ngay Ngày 3–4 Hiệp 1 để khóa vĩnh viễn tỷ lệ thị hiếu 3 miền NO:SO:WE (cố định suốt 4 hiệp, không cần mở lại ZVA05!).',
+      counterStrategy: 'TUYỆT ĐỐI KHÔNG TỐN €5,000 mở ZITM! Gõ T-code chuẩn MD07 (Collective Access → Plant = Mã đội) xem miễn phí €0 cả Tồn kho (Stock) lẫn Đơn đang về (POitem)!'
     },
     {
       id: 6,
       code: 'DATA_BREACH',
       name: 'Event 6: Data Breach (Rò Rỉ Dữ Liệu OData Toàn Thị Trường)',
-      summary: 'Tất cả các đội đều xem được dữ liệu OData của nhau (giá bán, tồn kho, nhà cung cấp, doanh số của mọi đối thủ).',
-      counterStrategy: 'Quét OData xem đối thủ đang đứt hàng (Stock = 0) ở mặt hàng cao cấp nào (Cheese, Cream, Butter) tại vùng nào (03N, 03S, 03W) → Bơm hàng vào vùng đó qua ZMB1B và tăng giá VK32 +8% đến +12%!'
+      summary: 'Mở toàn bộ dữ liệu OData (tồn kho, giá bán, doanh số, nhà cung cấp) của tất cả các đội cho nhau xem.',
+      preShield: 'Giữ kho vùng luôn có hàng đều ở cả 3 miền để đối thủ không thể bắt bài vùng trống của đội bạn.',
+      counterStrategy: 'Soi OData tìm vùng (NO/SO/WE) mà đối thủ đứt hàng (Stock = 0) ở các mã biên lãi cao (Cheese, Cream, Butter) → Bơm hàng ZMB1B vào đó & tăng giá VK32 +8% đến +10%!'
     },
     {
       id: 7,
       code: 'FLASH_FLOOD',
-      name: 'Event 7: Flash Flood (Lũ Quét Mất Trắng 1 Kho)',
-      summary: 'Xóa sổ 100% tồn kho tại 1 kho ngẫu nhiên: Central (03), North (03N), South (03S), hoặc West (03W).',
-      counterStrategy: 'Mở ZMB52 kiểm tra kho bị mất trắng rồi dán vào Dashboard. Nếu mất kho vùng: đổi ZMB1B Scheduling = 1 ngày để bơm cấp tốc từ 03. Nếu mất kho 03: chạy ngay MD61 → MD01 → ZME12 (V04) → ME59N!'
+      name: 'Event 7: Flash Flood (Lũ Quét Xóa Sổ 100% 1 Kho)',
+      summary: 'Xúc xắc 25% xóa trắng 100% hàng tại 1 trong 4 kho: Kho tổng 03, North 03N, South 03S, hoặc West 03W ngay trước Ngày 1 hiệp mới (hạch toán lỗ thẳng vào 400001 ScrapExternal!).',
+      preShield: 'QUY TẮC SỐNG CÒN: CẤM bấm ME59N ở Ngày 8–10 mọi hiệp! Đặt PO cuối hiệp ở Ngày 6 để hàng về Ngày 8 kịp tản 75–80% ra 3 kho miền (giữ Kho 03 ≤ 650 hộp, khóa trần thiệt hại ≤ €18k thay vì mất trắng €62.6k!).',
+      counterStrategy: 'Dán ngay ZMB52 vào Dashboard! Nếu mất Kho 03: đặt ngay PO V04 (1–2 ngày về) + nhích giá VK32 +3–4% giữ hàng 3 miền cầm cự 2 ngày. Nếu mất kho miền (03N/S/W): bật ZMB1B sang PUSH + Scheduling = 1 day trong 1 ngày để bơm bù từ Kho 03!'
     },
     {
       id: 8,
       code: 'AI_INNOVATION',
       name: 'Event 8: AI Innovation (Mở Khóa Công Cụ AI ZRPA)',
-      summary: 'Mở khóa T-code ZRPA (AI Requirements Planning cho MD61 & AI Price Management cho VK32).',
-      counterStrategy: 'Có thể tham khảo ZRPA cho MD61 nhưng PHẢI khóa trần ≤ 3,950 hộp và ưu tiên dùng Giá Tối Ưu VK32 của Dashboard (biên ~15% thay vì mức bảo thủ ~11% của AI mặc định).'
+      summary: 'Mở khóa T-code ZRPA (AI tự gợi ý số lượng MD61 & giá bán VK32 qua ZSTART).',
+      preShield: 'Nắm vững trần kho 3,950 hộp và quy tắc khóa PO Ngày 8–10 (vì AI ZRPA mặc định không tự né Flash Flood cuối hiệp!).',
+      counterStrategy: 'Chỉ dùng ZRPA để tham khảo nhanh tốc độ bán; LUÔN áp dụng Giá VK32 tối ưu (~15.5% GM) và Lá chắn khóa PO Ngày 8–10 của Dashboard!'
     }
   ];
 
   /**
-   * ESG Carbon Intensity Gate observed in live Preset 3 Sustainability Scoreboards:
-   * High CO₂e per Unit Sold caps your Credit Rating even when Debt Loading >= 0!
+   * ESG Carbon Intensity Gate & CO2DLIMPCT Shield verified from SAP General_Ledger_Accounts.tsv:
+   * - CO₂e/unit <= 4.00 kg/u grants +€1,000,000 CO2DLIMPCT green shield (locks AAA+ even with moderate AP/Loan!)
+   * - CO₂e/unit <= 4.25 kg/u safe AAA+ if financial Debt Loading >= 0
+   * - Higher CO₂e/unit erodes Debt Loading & caps Credit Rating down to AA+ / AA / AA-
    */
   function lookupEsgCarbonCapTier(co2PerUnitSold) {
     if (!Number.isFinite(co2PerUnitSold) || co2PerUnitSold <= 0) return 1;
@@ -121,6 +132,15 @@ const ERPsimEngine = (() => {
   }
 
   /**
+   * Official Preset 3 Base Carbon Tax Progression verified against Preset 3 Job Aid & SAP GL 0000530000:
+   * Initial €0.10/kg CO₂e, increasing by +€0.05/kg EVERY 2 ROUNDS (R1=€0.10, R2=€0.10, R3=€0.15, R4=€0.15, R5=€0.20...)
+   */
+  function getPreset3BaseCarbonTax(roundNumber) {
+    const r = Math.max(1, Math.floor(Number(roundNumber) || 1));
+    return Number((0.10 + Math.floor((r - 1) / 2) * 0.05).toFixed(2));
+  }
+
+  /**
    * 1. LOGISTICS SUSTAINABILITY (PRESET 3) & 8 DISRUPTORS MAIN SOLVER
    */
   function solveLogisticsSustainabilityPreset3(params) {
@@ -128,7 +148,7 @@ const ERPsimEngine = (() => {
       roundNumber = 1,
       dayInRound = 1,
       isFinalRound = false,
-      baseCarbonTax = 0.10, // Preset 3 starts at €0.10/kg (+€0.05 per round)
+      baseCarbonTax = 0.10, // Preset 3 starts at €0.10/kg (+€0.05 every 2 rounds: R1=0.10, R2=0.10, R3=0.15, R4=0.15)
       orderLotSizePerPo = 1800,
       totalWarehouseUnits = 3000,
       coverageDays = 8,
@@ -155,10 +175,13 @@ const ERPsimEngine = (() => {
     const coldSpellSkus = coldSpellCombo.split('_');
 
     // Recommended ZMB1B delivery frequency (days) & Use 03 switch
-    // Live telemetry proves Direct Sales from SLoc 03 (+300kg CO₂e & €350/order) destroys AAA+ ESG Credit Rating!
+    // Live telemetry (GL 560000) proves Direct Sales from SLoc 03 (+300kg CO₂e & €350/order) costs €4.5k-€8.7k & destroys ESG Credit!
     const recommendedZmb1bFreqDays = (hubGridlockActive || carbonDecreeActive || effectiveCarbonTax >= 0.25) ? 3 : 2;
     const recommendedUse03 = false;
-    const isEndgameLiquidation = isFinalRound && dayInRound >= 8;
+    // Final round PO freeze starts at Day 7 (POs placed on Day 7-8 arrive Day 9-10 in 03 and cannot reach 03N/S/W in time!)
+    const isEndgameLiquidation = isFinalRound && dayInRound >= 7;
+    // Inter-round Pre-Dice Shield (Days 8-10 of R1, R2, R3): NEVER land a fresh PO in 03 on Day 10 right before the next round's Disruptor roll!
+    const isPreDiceShield = !isFinalRound && dayInRound >= 8;
 
     // First pass: calculate real current stock sum and total daily sales across 6 SKUs
     const sumSkuCurrentStock = LOGISTICS_PRESET3_SKUS.reduce((acc, sku) => {
@@ -243,7 +266,7 @@ const ERPsimEngine = (() => {
       let baseRecPrice = optimalPriceDC16;
 
       const daysOfStockOnHand = dailySalesRate > 0 ? (effectiveStock / dailySalesRate) : 4;
-      let priceActionNote = 'Chuẩn tối ưu (~15% GM)';
+      let priceActionNote = 'Chuẩn tối ưu (~15.5% GM)';
       if (effectiveStock <= 0 || daysOfStockOnHand < 1.3) {
         baseRecPrice *= 1.06; // Strong stockout protection + high margin capture
         priceActionNote = '🔥 Tăng +6% chống đứt hàng';
@@ -258,13 +281,31 @@ const ERPsimEngine = (() => {
         priceActionNote = 'Giảm -2.5% xả tồn chậm';
       }
 
-      const recommendedPriceDC16 = Number(Math.min(sku.initialPrice * 1.24, Math.max(fullEffectiveMarginalCost * 1.08, baseRecPrice)).toFixed(2));
+      // Cold Spell Anti-Choke Ceiling: prevent high-elasticity staples (Milk/Yoghurt) from hitting +24% choke wall & piling up unsold!
+      let skuPriceCeiling = sku.initialPrice * 1.24;
+      if (isColdHit && sku.elasticity >= 6.5 && daysOfStockOnHand >= 2.3) {
+        skuPriceCeiling = Math.max(fullEffectiveMarginalCost * 1.06, sku.initialPrice * 1.195);
+        if (baseRecPrice > skuPriceCeiling) {
+          priceActionNote = '❄ Kìm trần +19.5% chống ế';
+        }
+      }
+
+      const minSafeFloor = isColdHit ? (fullEffectiveMarginalCost * 1.055) : (fullEffectiveMarginalCost * 1.08);
+      const recommendedPriceDC16 = Number(Math.min(skuPriceCeiling, Math.max(minSafeFloor, baseRecPrice)).toFixed(2));
       const netProfitPerUnit = Number((recommendedPriceDC16 - fullEffectiveMarginalCost).toFixed(2));
 
-      // Dynamic coverage days reaction to V08 (1-4d lead time), Hub Gridlock, and Endgame Liquidation
+      // Dynamic coverage days reaction to V08, Hub Gridlock, Cold Spell, Pre-Dice Shield (Days 8-10), and Endgame Stop
       let orderNote = '';
       let effectiveCoverageDays = isEndgameLiquidation ? 0 : Math.max(0, coverageDays);
-      if (autoOrderCalc && effectiveCoverageDays > 0) {
+      if (isPreDiceShield && autoOrderCalc) {
+        if (daysOfStockOnHand >= 1.8) {
+          effectiveCoverageDays = 0;
+          orderNote = '🛡️ Khóa PO cuối hiệp';
+        } else {
+          effectiveCoverageDays = 3.0;
+          orderNote = '⚠️ Cứu cạn kho tối thiểu';
+        }
+      } else if (autoOrderCalc && effectiveCoverageDays > 0) {
         if (recommendedVendor === 'V08') {
           effectiveCoverageDays += 1.5;
           orderNote = 'V08 (+1.5d)';
@@ -272,6 +313,10 @@ const ERPsimEngine = (() => {
         if (hubGridlockActive) {
           effectiveCoverageDays += 1;
           orderNote = orderNote ? `${orderNote} + Gom PO` : 'Gom PO (+1d)';
+        }
+        if (isColdHit) {
+          effectiveCoverageDays = Number((effectiveCoverageDays * 0.85).toFixed(1));
+          orderNote = orderNote ? `${orderNote} • ❄-15%` : '❄ Giảm nhập 15%';
         }
       } else if (isEndgameLiquidation) {
         orderNote = 'Ngừng PO (Khóa AAA+)';
@@ -351,12 +396,14 @@ const ERPsimEngine = (() => {
       });
     }
 
-    // Portfolio-Level ME59N PO Consolidation Optimization (All V04 vs All V08 vs Split 2 POs!)
+    // Portfolio-Level ME59N PO Consolidation + ESG Green Shield (CO2DLIMPCT +€1M when CO₂/u <= 4.00 kg/u!)
     const activeOrders = skuAnalysis.filter(s => s.desiredOrderQty > 0);
     let portfolioPoStrategy = 'ALL_V04';
     let portfolioPoFixedFeeEur = 0;
     let portfolioPoCo2Kg = 0;
-    let portfolioPoFixedNote = 'Chưa có đơn đặt mua mới';
+    let portfolioPoFixedNote = isPreDiceShield
+      ? '🛡️ Đang khóa đặt PO cuối hiệp (Ngày 8–10) để chống Flash Flood Kho 03 & đợi kết quả xúc xắc hiệp mới!'
+      : 'Chưa có đơn đặt mua mới';
 
     if (activeOrders.length > 0) {
       const costAllV04 = v04PoTotalFixed + activeOrders.reduce((acc, s) => acc + s.desiredOrderQty * s.v04VarUnitCost, 0);
@@ -366,17 +413,22 @@ const ERPsimEngine = (() => {
       const splitFixed = (splitUsesV04 ? v04PoTotalFixed : 0) + (splitUsesV08 ? v08PoTotalFixed : 0);
       const costSplit = splitFixed + activeOrders.reduce((acc, s) => acc + s.desiredOrderQty * Math.min(s.v04VarUnitCost, s.v08VarUnitCost), 0);
 
-      if (costAllV04 <= costAllV08 && costAllV04 <= costSplit) {
+      // ESG Green Shield Protection: If V04 is hit by Supplier Disruption (+2.5kg -> 3.7kg/u), V08 (0.8kg/u) saves ~2,900 kg CO₂/1,000u and protects AAA+ CO2DLIMPCT (+€1M)!
+      const v08ProtectsEsgShield = supplierDisruptionActive && impactedSupplier === 'V04' && (costAllV08 - costAllV04 <= 1250);
+
+      if (!v08ProtectsEsgShield && costAllV04 <= costAllV08 && costAllV04 <= costSplit) {
         portfolioPoStrategy = 'ALL_V04';
         portfolioPoFixedFeeEur = v04PoFixedFee;
         portfolioPoCo2Kg = v04PoCo2;
         portfolioPoFixedNote = `Gom cả 6 mã vào 1 PO duy nhất của V04 (Phí PO €1,000, tiết kiệm ${Math.round(Math.min(costAllV08, costSplit) - costAllV04)}€ so với đổi/tách NCC)`;
         skuAnalysis = skuAnalysis.map(s => ({ ...s, recommendedVendor: 'V04' }));
-      } else if (costAllV08 <= costAllV04 && costAllV08 <= costSplit) {
+      } else if (v08ProtectsEsgShield || (costAllV08 <= costAllV04 && costAllV08 <= costSplit)) {
         portfolioPoStrategy = 'ALL_V08';
         portfolioPoFixedFeeEur = v08PoFixedFee;
         portfolioPoCo2Kg = v08PoCo2;
-        portfolioPoFixedNote = `Gom cả 6 mã vào 1 PO duy nhất của V08 (Phí PO €600, tiết kiệm ${Math.round(Math.min(costAllV04, costSplit) - costAllV08)}€ so với V04)`;
+        portfolioPoFixedNote = costAllV08 <= costAllV04
+          ? `Gom cả 6 mã vào 1 PO duy nhất của V08 (Phí PO €600, tiết kiệm ${Math.round(Math.min(costAllV04, costSplit) - costAllV08)}€ & giữ chuẩn xanh AAA+)`
+          : `Đổi cả 6 mã sang V08 (Phí PO €600): tránh phạt +2.5kg CO₂/hộp của V04 để giữ Lá chắn xanh CO2DLIMPCT (+€1,000,000) & hạng AAA+!`;
         skuAnalysis = skuAnalysis.map(s => ({ ...s, recommendedVendor: 'V08' }));
       } else {
         portfolioPoStrategy = 'SPLIT';
@@ -407,23 +459,59 @@ const ERPsimEngine = (() => {
       });
     }
 
-    // Finalize ZMB1B regional splits (Deficit-aware PUSH vs Target PULL) and totals
+    // Finalize ZMB1B regional splits (Deficit-aware PUSH vs Target PULL) + 4-Warehouse Flash Flood Risk Meter
     let totalMd61TargetUnits = 0;
     let totalPoCashNeeded = 0;
     let totalNewOrderUnits = 0;
     let minDaysOfStockAcrossSkus = Infinity;
+    let loc03UnitsTotal = 0;
+    let loc03NUnitsTotal = 0;
+    let loc03SUnitsTotal = 0;
+    let loc03WUnitsTotal = 0;
+    let loc03EurTotal = 0;
+    let loc03NEurTotal = 0;
+    let loc03SEurTotal = 0;
+    let loc03WEurTotal = 0;
+    let anyRealLocBreakdown = false;
 
     skuAnalysis = skuAnalysis.map(s => {
       if (s.daysOfStockOnHand < minDaysOfStockAcrossSkus) {
         minDaysOfStockAcrossSkus = s.daysOfStockOnHand;
       }
 
+      const chosenUnitPrice = s.recommendedVendor === 'V04' ? s.costV04 : s.costV08;
+      if (s.hasLocBreakdown) {
+        anyRealLocBreakdown = true;
+        loc03UnitsTotal += s.loc03;
+        loc03NUnitsTotal += s.loc03N;
+        loc03SUnitsTotal += s.loc03S;
+        loc03WUnitsTotal += s.loc03W;
+        loc03EurTotal += s.loc03 * chosenUnitPrice;
+        loc03NEurTotal += s.loc03N * chosenUnitPrice;
+        loc03SEurTotal += s.loc03S * chosenUnitPrice;
+        loc03WEurTotal += s.loc03W * chosenUnitPrice;
+      } else {
+        const est03 = Math.round(s.effectiveStock * 0.25);
+        const estReg = Math.max(0, s.effectiveStock - est03);
+        const estN = Math.round(estReg * s.shareNO);
+        const estS = Math.round(estReg * s.shareSO);
+        const estW = Math.max(0, estReg - estN - estS);
+        loc03UnitsTotal += est03;
+        loc03NUnitsTotal += estN;
+        loc03SUnitsTotal += estS;
+        loc03WUnitsTotal += estW;
+        loc03EurTotal += est03 * chosenUnitPrice;
+        loc03NEurTotal += estN * chosenUnitPrice;
+        loc03SEurTotal += estS * chosenUnitPrice;
+        loc03WEurTotal += estW * chosenUnitPrice;
+      }
+
       let zmb1bTargetNO;
       let zmb1bTargetSO;
       let zmb1bTargetWE;
 
-      // Push ~70-75% of stock out to regional warehouses (03N/03S/03W) to prevent regional stockouts & limit SLoc 03 Flash Flood exposure
-      const targetRegDays = recommendedZmb1bFreqDays + 2.5;
+      // On Days 8-10 (Pre-Dice Shield), disperse extra stock from 03 out to 03N/S/W so 03 holds <= 20% before Flash Flood roll!
+      const targetRegDays = isPreDiceShield ? (recommendedZmb1bFreqDays + 3.2) : (recommendedZmb1bFreqDays + 2.5);
       const idealNO = Math.round(s.dailySalesRate * targetRegDays * s.shareNO);
       const idealSO = Math.round(s.dailySalesRate * targetRegDays * s.shareSO);
       const idealWE = Math.round(s.dailySalesRate * targetRegDays * s.shareWE);
@@ -483,7 +571,6 @@ const ERPsimEngine = (() => {
 
       totalMd61TargetUnits += s.md61TargetToEnter;
       totalNewOrderUnits += s.desiredOrderQty;
-      const chosenUnitPrice = s.recommendedVendor === 'V04' ? s.costV04 : s.costV08;
       totalPoCashNeeded += s.desiredOrderQty * chosenUnitPrice;
 
       return {
@@ -498,13 +585,39 @@ const ERPsimEngine = (() => {
       totalPoCashNeeded += portfolioPoFixedFeeEur;
     }
 
+    // 4-Warehouse Flash Flood Risk Diagnostic
+    const totalWhUnits = Math.max(1, loc03UnitsTotal + loc03NUnitsTotal + loc03SUnitsTotal + loc03WUnitsTotal);
+    const loc03SharePct = Number(((loc03UnitsTotal / totalWhUnits) * 100).toFixed(1));
+    const whCandidates = [
+      { code: '03', units: loc03UnitsTotal, eur: Math.round(loc03EurTotal) },
+      { code: '03N', units: loc03NUnitsTotal, eur: Math.round(loc03NEurTotal) },
+      { code: '03S', units: loc03SUnitsTotal, eur: Math.round(loc03SEurTotal) },
+      { code: '03W', units: loc03WUnitsTotal, eur: Math.round(loc03WEurTotal) }
+    ];
+    const worstWh = whCandidates.reduce((best, cur) => (cur.eur > best.eur ? cur : best), whCandidates[0]);
+    const warehouseExposure = {
+      hasRealZmb52: anyRealLocBreakdown,
+      loc03Units: loc03UnitsTotal,
+      loc03NUnits: loc03NUnitsTotal,
+      loc03SUnits: loc03SUnitsTotal,
+      loc03WUnits: loc03WUnitsTotal,
+      loc03Eur: Math.round(loc03EurTotal),
+      loc03NEur: Math.round(loc03NEurTotal),
+      loc03SEur: Math.round(loc03SEurTotal),
+      loc03WEur: Math.round(loc03WEurTotal),
+      loc03SharePct,
+      worstWhCode: worstWh.code,
+      maxFloodLossEur: worstWh.eur,
+      isConcentrated03: loc03UnitsTotal > 900 || loc03EurTotal > 32000
+    };
+
     const excessUnits = Math.max(0, totalWarehouseUnits - 4000);
     const excessContainers = Math.ceil(excessUnits / 1000);
     const overstockFeePerDay = excessContainers * 300;
     const overstockCo2PerContainer = coldSpellActive ? 200 : 500;
     const overstockCo2PerDay = excessContainers * overstockCo2PerContainer;
 
-    // Proven against live SAP R2 Team F/G idle telemetry: 100 energy + 100 overhead = 200 kg/day = 2,000 kg/round
+    // Proven against live SAP GL 530000 & 550000: 100 energy + 100 overhead = 200 kg/day = 2,000 kg/round
     const energyCo2PerDay = Math.max(0, 100 - (coldSpellActive ? 25 : 0) - (carbonDecreeActive ? 50 : 0));
     const otherOverheadCo2PerDay = 100;
 
@@ -556,22 +669,36 @@ const ERPsimEngine = (() => {
     const projectedCo2PerUnitSold = sumDailySalesUnits > 0 ? (projectedRoundTotalCo2Kg / (sumDailySalesUnits * 10)) : 0;
     const projectedEsgTierIndex = lookupEsgCarbonCapTier(projectedCo2PerUnitSold);
     const projectedEsgCreditRating = CREDIT_RATING_TABLE[projectedEsgTierIndex - 1].rating;
+    const hasCo2DlGreenShield = projectedCo2PerUnitSold <= 4.00;
 
-    // Smart PO Timing Advisor (prevents wasting €1,000 on tiny POs AND prevents stockouts!)
+    // Smart PO Timing & Anti-Disruption Advisor
     let poTimingCode = 'ORDER_NOW';
+    let poTimingShortBadge = '🟢 ĐẶT HÀNG NGAY';
     let poTimingMessage = '';
     if (isEndgameLiquidation) {
       poTimingCode = 'ENDGAME_STOP';
-      poTimingMessage = '🛑 NGỪNG CHẠY MD61 / ME59N (3 Ngày Cuối): Không tạo thêm nợ AP cuối trận, dùng ZMB1B đẩy 100% Kho 03 ra 3 miền để khóa cứng AAA+!';
+      poTimingShortBadge = '🛑 NGỪNG PO VỀ ĐÍCH (KHÓA AAA+)';
+      poTimingMessage = '🛑 VỀ ĐÍCH HIỆP CUỐI (Ngày 7–10): Ngừng chạy MD61 / ME59N để không phình nợ AP & tồn kho 03 cuối trận! Dùng ZMB1B đẩy 100% Kho 03 ra 3 miền để khóa cứng AAA+!';
+    } else if (isPreDiceShield && totalNewOrderUnits <= 0) {
+      poTimingCode = 'PRE_DICE_FREEZE';
+      poTimingShortBadge = `🛡️ KHÓA PO NGÀY ${dayInRound} (CHỐNG LŨ QUÉT)`;
+      poTimingMessage = `🛡️ LÁ CHẮN TRƯỚC GIỜ TUNG XÚC XẮC (Ngày ${dayInRound}/10): TUYỆT ĐỐI KHÔNG bấm ME59N lúc này! Đơn đặt Ngày 8–9 sẽ cập Kho 03 đúng Ngày 10 ngay lúc tung xúc xắc đầu hiệp sau (nguyên nhân mất trắng €62.6k vì Flash Flood!). Hãy để ZMB1B tản hàng ra 3 miền và ĐỢI SANG NGÀY 1 HIỆP ${roundNumber + 1} xem xúc xắc ra gì rồi đặt!`;
+    } else if (isPreDiceShield && totalNewOrderUnits > 0) {
+      poTimingCode = 'PRE_DICE_EMERGENCY';
+      poTimingShortBadge = '⚠️ CẠN KHO — CHỈ ĐẶT LƯỢNG TỐI THIỂU';
+      poTimingMessage = `⚠️ CẢNH BÁO NGÀY ${dayInRound}/10: Đang sát giờ tung xúc xắc đầu hiệp sau nhưng có mã sắp cạn kho (< 1.8 ngày). Chỉ đặt lượng cứu nguy tối thiểu (${totalNewOrderUnits} hộp) với V04 hoặc nhích giá VK32 +4% để chờ qua Ngày 1 Hiệp ${roundNumber + 1}!`;
     } else if (totalNewOrderUnits <= 0) {
       poTimingCode = 'HOLD_FULL';
-      poTimingMessage = `⏳ KHO ĐANG ĐẦY (${sumSkuCurrentStock.toLocaleString('en-US')} hộp, đủ bán ≥ ${minDaysOfStockAcrossSkus} ngày): CHƯA CẦN chạy MD61 / ME59N hôm nay!`;
+      poTimingShortBadge = `🟡 CHƯA CẦN ĐẶT (ĐỦ ≥ ${minDaysOfStockAcrossSkus} NGÀY)`;
+      poTimingMessage = `⏳ KHO ĐANG ĐẦY (${sumSkuCurrentStock.toLocaleString('en-US')} hộp, đủ bán ≥ ${minDaysOfStockAcrossSkus} ngày): CHƯA CẦN chạy MD61 / ME59N hôm nay (tiết kiệm €1,000 phí PO)!`;
     } else if (totalNewOrderUnits < 850 && minDaysOfStockAcrossSkus >= 2.5) {
       poTimingCode = 'HOLD_CONSOLIDATE';
-      poTimingMessage = `⏳ KHOAN BẤM ME59N HÔM NAY: Lượng cần đặt thêm mới chỉ ${totalNewOrderUnits} hộp (kho vẫn đủ bán ≥ ${minDaysOfStockAcrossSkus} ngày). Đợi thêm 1–2 ngày gom đủ ≥ 1,200 hộp rồi đặt 1 PO duy nhất để tiết kiệm €1,000 phí PO!`;
+      poTimingShortBadge = '🟡 CHỜ GOM ĐƠN LỚN (TIẾT KIỆM €1,000)';
+      poTimingMessage = `⏳ KHOAN BẤM ME59N HÔM NAY: Lượng cần mua thêm mới ${totalNewOrderUnits} hộp (kho còn đủ ≥ ${minDaysOfStockAcrossSkus} ngày). Đợi thêm 1–2 ngày gom đủ ≥ 1,200 hộp rồi đặt 1 PO duy nhất (tối đa 2 PO/hiệp vào Ngày 1–2 & Ngày 5–6)!`;
     } else {
       poTimingCode = 'ORDER_NOW';
-      poTimingMessage = `🚀 ĐẾN ĐIỂM ĐẶT HÀNG VÀNG: Bấm Copy 6 Số MD61 → Chạy MD61 → MD01 → ME59N đặt ngay ${totalNewOrderUnits.toLocaleString('en-US')} hộp (tránh đứt hàng các mã giá cao)!`;
+      poTimingShortBadge = `🟢 ĐẶT NGAY +${totalNewOrderUnits.toLocaleString('en-US')} HỘP (${portfolioPoStrategy === 'ALL_V08' ? 'V08' : 'V04'})`;
+      poTimingMessage = `🚀 ĐIỂM VÀNG ĐẶT HÀNG GỘP: Bấm Copy 6 Số MD61 → Chạy MD61 → MD01 → ZME12 (${portfolioPoStrategy === 'ALL_V08' ? 'V08' : 'V04'}) → ME59N gộp cả 6 mã vào 1 PO duy nhất (${totalNewOrderUnits.toLocaleString('en-US')} hộp)!`;
     }
 
     return {
@@ -590,6 +717,8 @@ const ERPsimEngine = (() => {
       recommendedZmb1bFreqDays,
       recommendedUse03,
       isEndgameLiquidation,
+      isPreDiceShield,
+      warehouseExposure,
       excessUnits,
       overstockFeePerDay,
       overstockCo2PerDay,
@@ -602,7 +731,9 @@ const ERPsimEngine = (() => {
       projectedGrossMarginPct: Number(projectedGrossMarginPct.toFixed(1)),
       projectedCo2PerUnitSold: Number(projectedCo2PerUnitSold.toFixed(2)),
       projectedEsgCreditRating,
+      hasCo2DlGreenShield,
       poTimingCode,
+      poTimingShortBadge,
       poTimingMessage
     };
   }
@@ -891,6 +1022,7 @@ const ERPsimEngine = (() => {
     CREDIT_RATING_TABLE,
     LOGISTICS_PRESET3_SKUS,
     LOGISTICS_DISRUPTORS,
+    getPreset3BaseCarbonTax,
     lookupEsgCarbonCapTier,
     lookupCreditRating,
     calculateCompanyValuation,

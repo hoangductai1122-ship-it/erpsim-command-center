@@ -128,10 +128,57 @@ document.addEventListener('DOMContentLoaded', () => {
 
     lastSolvedAnalysis = res.skuAnalysis;
 
-    // Live ZMB1B recommendation banner
+    // 1. Update HERO ACTION CARD ① (VK32)
+    const heroVk32Sub = document.getElementById('hero-vk32-sub');
+    if (heroVk32Sub) {
+      heroVk32Sub.innerHTML = `Thuế CO₂: <strong style="color:#fbbf24;">€${fmtDec(res.effectiveCarbonTax, 2)}/kg</strong> • Biên gộp dự kiến <strong style="color:#34d399;">~${fmtDec(res.projectedGrossMarginPct, 1)}%</strong>`;
+    }
+    const heroVk32Preview = document.getElementById('hero-vk32-preview');
+    if (heroVk32Preview) {
+      heroVk32Preview.innerHTML = res.skuAnalysis.map(s => `<span style="margin-right:0.55rem;">${s.code}: <strong style="color:#6ee7b7;">€${fmtDec(s.recommendedPriceDC16, 2)}</strong></span>`).join('');
+    }
+
+    // 2. Update HERO ACTION CARD ② (ZMB1B + 4-Warehouse Anti-Flood Meter)
     const zmb1bRecEl = document.getElementById('zmb1b-live-recommendation');
     if (zmb1bRecEl) {
-      zmb1bRecEl.innerHTML = `Khuyến nghị <code>ZMB1B</code>: Chế độ <strong>${zmb1bMode}</strong> • Chu kỳ <strong>${res.recommendedZmb1bFreqDays} ngày/lần</strong> • <strong style="color:#34d399;">BỎ TÍCH Sales from SLoc 03 ngay từ Ngày 1</strong> (tránh phạt -€${fmtDec(res.lossPerDirectSaleOrder, 2)} &amp; +300kg CO₂e/đơn làm mất hạng AAA+!) ${res.isEndgameLiquidation ? '• <strong style="color:#fb7185;">🚨 3 NGÀY CUỐI: Ngừng PO &amp; Đẩy sạch Kho 03 ra 3 miền!</strong>' : ''}`;
+      zmb1bRecEl.innerHTML = `Chế độ <strong>${zmb1bMode}</strong> • Chu kỳ <strong>${res.recommendedZmb1bFreqDays} ngày</strong> • <strong style="color:#fb7185;">🚫 BỎ TÍCH SLoc 03!</strong>`;
+    }
+    const floodMeterEl = document.getElementById('hero-flood-meter');
+    if (floodMeterEl && res.warehouseExposure) {
+      const we = res.warehouseExposure;
+      const warn03 = we.isConcentrated03;
+      floodMeterEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:0.4rem; flex-wrap:wrap;">
+          <span>03: <strong style="color:${warn03 ? '#fb7185' : '#34d399'};">${we.loc03Units}u (${we.loc03SharePct}%)</strong></span>
+          <span>N:<strong>${we.loc03NUnits}</strong> | S:<strong>${we.loc03SUnits}</strong> | W:<strong>${we.loc03WUnits}</strong></span>
+        </div>
+        <div style="font-size:0.69rem; margin-top:0.15rem; color:${warn03 ? '#fda4af' : '#94a3b8'};">
+          ${warn03
+            ? `🌊 Kho 03 đang giữ ~${fmtEur(we.loc03Eur)}! Hãy chạy ZMB1B tản ra 3 miền trước Ngày 10!`
+            : `🛡️ Rủi ro Lũ Quét tối đa 1 kho: ~${fmtEur(we.maxFloodLossEur)} (${we.worstWhCode}) — An toàn!`}
+        </div>
+      `;
+    }
+
+    // 3. Update HERO ACTION CARD ③ (MD61 -> ZME12 -> ME59N)
+    const heroPoBadge = document.getElementById('hero-po-badge');
+    if (heroPoBadge) {
+      heroPoBadge.textContent = res.poTimingShortBadge;
+      if (res.poTimingCode === 'ORDER_NOW') {
+        heroPoBadge.className = 'status-badge-lg go';
+      } else if (res.poTimingCode === 'PRE_DICE_FREEZE' || res.poTimingCode === 'ENDGAME_STOP' || res.poTimingCode === 'PRE_DICE_EMERGENCY') {
+        heroPoBadge.className = 'status-badge-lg shield';
+      } else {
+        heroPoBadge.className = 'status-badge-lg wait';
+      }
+    }
+    const heroPoSub = document.getElementById('hero-po-sub');
+    if (heroPoSub) {
+      const nccTag = res.portfolioPoStrategy === 'ALL_V08' ? 'Gom 1 PO V08' : (res.portfolioPoStrategy === 'SPLIT' ? 'Tách V04+V08' : 'Gom 1 PO V04');
+      heroPoSub.innerHTML = `
+        <div>Mua thêm: <strong style="color:#93c5fd;">+${res.totalNewOrderUnits.toLocaleString('en-US')} hộp</strong> (${nccTag}) • Đích MD61: <strong>${res.totalMd61TargetUnits.toLocaleString('en-US')} / 4,000u</strong></div>
+        <div style="font-size:0.69rem; color:#94a3b8; margin-top:0.12rem;">Cần chi: <strong style="color:#fde047;">${fmtEur(res.totalPoCashNeeded)}</strong> / Tiền mặt: ${fmtEur(availableCash)}</div>
+      `;
     }
 
     // Update Top Telemetry Bar
@@ -157,13 +204,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const esgCo2El = document.getElementById('log-esg-co2-unit');
     if (esgCo2El) {
       esgCo2El.textContent = `${fmtDec(res.projectedCo2PerUnitSold, 2)} kg / hộp`;
-      esgCo2El.style.color = res.projectedCo2PerUnitSold <= 4.25 ? '#10b981' : (res.projectedCo2PerUnitSold <= 4.90 ? '#fbbf24' : '#fb7185');
+      esgCo2El.style.color = res.projectedCo2PerUnitSold <= 4.00 ? '#10b981' : (res.projectedCo2PerUnitSold <= 4.25 ? '#34d399' : (res.projectedCo2PerUnitSold <= 4.90 ? '#fbbf24' : '#fb7185'));
     }
     const esgSubEl = document.getElementById('log-esg-rating-sub');
     if (esgSubEl) {
-      esgSubEl.innerHTML = res.projectedCo2PerUnitSold <= 4.25
-        ? `Cổng xanh ESG: <strong style="color:#34d399;">${res.projectedEsgCreditRating}</strong> (An toàn &le; 4.25 kg/u)`
-        : `⚠️ Bị trần ESG ép xuống <strong style="color:#fb7185;">${res.projectedEsgCreditRating}</strong> (&gt; 4.25 kg/u)!`;
+      if (res.hasCo2DlGreenShield) {
+        esgSubEl.innerHTML = `🛡️ Khiên xanh <code>CO2DLIMPCT = +€1,000,000</code> (<strong style="color:#34d399;">AAA+ Bất Tử</strong>)`;
+      } else if (res.projectedCo2PerUnitSold <= 4.25) {
+        esgSubEl.innerHTML = `Cổng ESG: <strong style="color:#34d399;">${res.projectedEsgCreditRating}</strong> (Mất khiên +€1M, cần giữ Cash+AR &ge; AP)`;
+      } else {
+        esgSubEl.innerHTML = `⚠️ Vượt 4.25 kg/u &rarr; Nguy cơ tụt xuống <strong style="color:#fb7185;">${res.projectedEsgCreditRating}</strong>!`;
+      }
     }
 
     document.getElementById('log-eff-tax').textContent = `€${fmtDec(res.effectiveCarbonTax, 2)}/kg`;
@@ -174,12 +225,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('log-daily-co2-sub').textContent = `${res.dailyLogisticsCo2.toLocaleString('en-US')} kg CO₂/ngày`;
     document.getElementById('log-direct-loss').textContent = `-€${fmtDec(res.lossPerDirectSaleOrder, 2)}/đơn`;
 
-    // Smart PO Timing Banner
+    // Smart PO Timing & Pre-Dice Anti-Flood Shield Banner
     const poBanner = document.getElementById('po-timing-banner');
     if (poBanner) {
-      if (res.poTimingCode === 'ENDGAME_STOP') {
+      if (res.poTimingCode === 'ENDGAME_STOP' || res.poTimingCode === 'PRE_DICE_FREEZE') {
         poBanner.className = 'alert-card danger';
-      } else if (res.poTimingCode === 'HOLD_FULL' || res.poTimingCode === 'HOLD_CONSOLIDATE') {
+      } else if (res.poTimingCode === 'HOLD_FULL' || res.poTimingCode === 'HOLD_CONSOLIDATE' || res.poTimingCode === 'PRE_DICE_EMERGENCY') {
         poBanner.className = 'alert-card warning';
       } else {
         poBanner.className = 'alert-card';
@@ -207,27 +258,27 @@ document.addEventListener('DOMContentLoaded', () => {
       8: aiActive
     };
     const activeAlerts = [];
-    if (coldActive) activeAlerts.push(`<li><strong>[Event 1 - Cold Spell]:</strong> Đã tự động cộng +5.0 kg CO₂e/unit vào 2 sản phẩm bị ảnh hưởng và tính lại cột <strong>GIÁ TỐI ƯU VK32 (DC 16)</strong>. Hãy kiểm tra chỉ số <code>CO₂e/hộp</code> bên trên để giữ chuẩn <code>AAA+</code>!</li>`);
-    if (carbonActive) activeAlerts.push(`<li><strong>[Event 2 - Carbon Decree]:</strong> Thuế suất Carbon đã cộng thêm +€0.20/kg (lên <strong>€${fmtDec(res.effectiveCarbonTax, 2)}/kg</strong>). Bấm <strong>📋 Copy 6 Giá VK32</strong> cập nhật giá bán ngay!</li>`);
-    if (supplierActive) activeAlerts.push(`<li><strong>[Event 3 - Supplier Disruption (${document.getElementById('dis-3-vendor').value})]:</strong> Đã cộng +2.50 kg/unit &amp; +200 kg/PO vào ${document.getElementById('dis-3-vendor').value}. Hệ thống đã tối ưu gộp PO toàn danh mục ở cột <strong>CHỌN NCC (ZME12)</strong>!</li>`);
-    if (gridlockActive) activeAlerts.push(`<li><strong>[Event 4 - Hub Gridlock]:</strong> Bán từ Kho tổng 03 hiện mất tới <strong>-€${fmtDec(res.lossPerDirectSaleOrder, 2)}/đơn</strong>! Đảm bảo bỏ tích <code>Sales from SLoc 03</code> và đổi <code>ZMB1B Scheduling = 3 days</code>!</li>`);
-    if (glitchActive) activeAlerts.push(`<li><strong>[Event 5 - System Glitch]:</strong> KHÔNG tốn €5,000 mua báo cáo! Dùng ngay T-code chuẩn <strong><code>MD07</code></strong> (Collective Access) để xem cả Tồn kho + PO đang về miễn phí €0!</li>`);
-    if (breachActive) activeAlerts.push(`<li><strong>[Event 6 - Data Breach]:</strong> Mở bảng OData soi xem đối thủ đang đứt hàng (Stock = 0) ở mặt hàng cao cấp nào (Cheese, Cream, Butter) tại vùng nào → Dùng <code>ZMB1B</code> đẩy hàng vào đó và tăng giá <code>VK32</code> +10%!</li>`);
+    if (coldActive) activeAlerts.push(`<li><strong>[Event 1 - Cold Spell]:</strong> Đã cộng +5.0 kg CO₂/hộp vào 2 mã bị trúng, đồng thời <strong>kìm trần giá +19.5% &amp; giảm 15% lượng nhập</strong> 2 mã này để tránh hàng ứ ở Kho 03 làm nổ chỉ số <code>CO₂e/hộp</code> như Hiệp 4!</li>`);
+    if (carbonActive) activeAlerts.push(`<li><strong>[Event 2 - Carbon Decree]:</strong> Thuế Carbon đã cộng +€0.20/kg (lên <strong>€${fmtDec(res.effectiveCarbonTax, 2)}/kg</strong>). Bấm <strong>📋 COPY 6 GIÁ VK32</strong> ngay và giãn <code>ZMB1B Scheduling = 3 days</code>!</li>`);
+    if (supplierActive) activeAlerts.push(`<li><strong>[Event 3 - Supplier Disruption (${document.getElementById('dis-3-vendor').value})]:</strong> Đã tính lại bài toán gộp PO + bảo vệ khiên xanh <code>CO2DLIMPCT (+€1M)</code> ở cột <strong>CHỌN NCC (ZME12)</strong>!</li>`);
+    if (gridlockActive) activeAlerts.push(`<li><strong>[Event 4 - Hub Gridlock]:</strong> Bán từ Kho 03 hiện phạt tới <strong>-€${fmtDec(res.lossPerDirectSaleOrder, 2)}/đơn</strong>! Đổi ngay <code>ZMB1B Scheduling = 3 days</code> và gom PO lớn!</li>`);
+    if (glitchActive) activeAlerts.push(`<li><strong>[Event 5 - System Glitch]:</strong> TIẾT KIỆM €5,000–€15,000: Không mở khóa trong ZITM! Gõ T-code chuẩn <strong><code>MD07</code></strong> (Collective Access &rarr; Plant = Mã đội) để xem miễn phí cả <code>Stock</code> lẫn <code>POitem</code>!</li>`);
+    if (breachActive) activeAlerts.push(`<li><strong>[Event 6 - Data Breach]:</strong> Quét OData tìm miền (NO/SO/WE) đối thủ đang hết sạch Cheese/Cream/Butter &rarr; Đẩy hàng <code>ZMB1B</code> vào đó và tăng giá <code>VK32</code> +8–10%!</li>`);
     if (floodActive) {
-      const floodBtnHtml = `<button class="btn btn-outline" id="btn-apply-flood-once" style="margin-left:0.5rem;padding:0.15rem 0.45rem;font-size:0.72rem;border-color:#fb7185;color:#fb7185;">⚡ Trừ Ước Lượng Tồn Kho Mất Do Lũ (1 Lần)</button>`;
+      const floodBtnHtml = `<button type="button" class="btn btn-outline" id="btn-apply-flood-once" style="margin-left:0.5rem;padding:0.15rem 0.45rem;font-size:0.72rem;border-color:#fb7185;color:#fb7185;">⚡ Trừ Tồn Kho Kho ${floodWh} Về 0 (1 Lần)</button>`;
       if (floodWh === '03') {
-        activeAlerts.push(`<li><strong>[Event 7 - Flash Flood trúng Kho Tổng 03]:</strong> 3 kho vùng (03N, 03S, 03W) vẫn còn hàng bán! Hãy dán lại <code>ZMB52</code> thật (hoặc bấm ${floodBtnHtml}) rồi chạy ngay <code>MD61 → MD01 → ZME12 (V04) → ME59N</code>!</li>`);
+        activeAlerts.push(`<li><strong>[Event 7 - Flash Flood trúng Kho Tổng 03]:</strong> Nhờ tản hàng ra 3 miền, <code>03N / 03S / 03W</code> vẫn tiếp tục bán thu tiền! Hãy dán <code>ZMB52</code> mới (hoặc bấm ${floodBtnHtml}) rồi đặt ngay 1 PO <code>V04</code> (1–2 ngày hàng về)!</li>`);
       } else {
-        activeAlerts.push(`<li><strong>[Event 7 - Flash Flood trúng Kho Vùng ${floodWh}]:</strong> Đổi <code>ZMB1B Scheduling = 1 day</code> đẩy hàng từ <code>03</code> cứu viện kho <strong>${floodWh}</strong>! Hãy dán lại <code>ZMB52</code> (hoặc bấm ${floodBtnHtml}).</li>`);
+        activeAlerts.push(`<li><strong>[Event 7 - Flash Flood trúng Kho Vùng ${floodWh}]:</strong> Đổi tạm <code>ZMB1B</code> sang <strong>PUSH + Scheduling = 1 day</strong> trong 1 ngày để bơm hàng từ <code>03</code> cứu kho <strong>${floodWh}</strong> (sau đó trả về PULL + 2 days)! ${floodBtnHtml}</li>`);
       }
     }
-    if (aiActive) activeAlerts.push(`<li><strong>[Event 8 - AI Innovation]:</strong> Đã mở khóa T-code <code>ZRPA</code>. Với giá bán <code>VK32</code>, hãy dùng cột <strong>GIÁ TỐI ƯU VK32 (DC 16)</strong> của Dashboard để đạt biên lãi ~15% chuẩn Top 1!</li>`);
+    if (aiActive) activeAlerts.push(`<li><strong>[Event 8 - AI Innovation]:</strong> Đã mở khóa <code>ZRPA</code>. Tuyệt đối giữ kỷ luật <strong>Khóa PO Ngày 8–10</strong> và dùng <strong>Giá VK32 của Dashboard</strong> (~15.5% biên gộp)!</li>`);
 
     const alertBox = document.getElementById('active-disruptor-alerts');
     if (activeAlerts.length > 0) {
       alertBox.style.display = 'block';
       alertBox.className = 'alert-card warning';
-      alertBox.innerHTML = `<strong>⚡ LỆNH PHẢN CÔNG KHẨN CẤP CHO SỰ KIỆN ĐANG DIỄN RA:</strong><ul style="margin-left:1.2rem;margin-top:0.35rem;font-size:0.82rem;">${activeAlerts.join('')}</ul>`;
+      alertBox.innerHTML = `<strong>⚡ LỆNH PHẢN CÔNG CHO SỰ KIỆN ĐANG BẬT:</strong><ul style="margin-left:1.2rem;margin-top:0.3rem;font-size:0.8rem;">${activeAlerts.join('')}</ul>`;
       const floodOnceBtn = document.getElementById('btn-apply-flood-once');
       if (floodOnceBtn) {
         floodOnceBtn.addEventListener('click', () => {
@@ -242,10 +293,11 @@ document.addEventListener('DOMContentLoaded', () => {
               st.physicalStock = st.loc03 + st.loc03N + st.loc03S + st.loc03W;
               st.currentStockAndOpenPo = st.physicalStock + (st.openPoQty || 0);
             } else {
-              let keepRatio = 0.60;
-              if (floodWh === '03N') keepRatio = 1 - s.shareNO * 0.80;
-              else if (floodWh === '03S') keepRatio = 1 - s.shareSO * 0.80;
-              else if (floodWh === '03W') keepRatio = 1 - s.shareWE * 0.80;
+              let keepRatio = 0.72;
+              if (floodWh === '03') keepRatio = 0.70;
+              else if (floodWh === '03N') keepRatio = 1 - s.shareNO * 0.75;
+              else if (floodWh === '03S') keepRatio = 1 - s.shareSO * 0.75;
+              else if (floodWh === '03W') keepRatio = 1 - s.shareWE * 0.75;
               st.currentStockAndOpenPo = Math.round(st.currentStockAndOpenPo * keepRatio);
               st.physicalStock = st.currentStockAndOpenPo;
             }
@@ -257,40 +309,40 @@ document.addEventListener('DOMContentLoaded', () => {
       alertBox.style.display = 'none';
     }
 
-    // Render Tab 1 Main Table
+    // Render Tab 1 Streamlined 10-Column Master Table
     const skuTbody = document.getElementById('logistics-sku-tbody');
     skuTbody.innerHTML = res.skuAnalysis.map(s => {
       const vColor = s.recommendedVendor === 'V04' ? '#10b981' : '#3b82f6';
       const orderCellHtml = autoOrderCalc
-        ? `<div style="font-weight:900;color:#6ee7b7;font-size:0.95rem;">+${s.desiredOrderQty.toLocaleString('en-US')}</div>
-           <div style="font-size:0.68rem;color:#94a3b8;">${s.effectiveCoverageDays}d${s.orderNote ? ` • ${s.orderNote}` : ''}</div>`
+        ? `<div style="font-weight:900;color:${s.desiredOrderQty > 0 ? '#6ee7b7' : '#94a3b8'};font-size:0.96rem;">+${s.desiredOrderQty.toLocaleString('en-US')}</div>
+           <div style="font-size:0.67rem;color:#94a3b8;">${s.orderNote || `Phủ ${s.effectiveCoverageDays}d`}</div>`
         : `<input type="number" class="table-input log-inv-inp" data-sku="${s.code}" data-field="desiredOrderQty" value="${s.desiredOrderQty}" step="50" style="width:72px;" />`;
 
       const locSubHtml = s.hasLocBreakdown
-        ? `<div style="font-size:0.65rem;margin-top:0.18rem;color:#94a3b8;">
-             03:${s.loc03} |
+        ? `<div style="font-size:0.67rem;margin-top:0.18rem;color:#94a3b8;">
+             03:<strong>${s.loc03}</strong> |
              <span style="${s.loc03N <= 0 && s.shareNO > 0.05 ? 'color:#fb7185;font-weight:800;' : ''}">N:${s.loc03N}</span> |
              <span style="${s.loc03S <= 0 && s.shareSO > 0.05 ? 'color:#fb7185;font-weight:800;' : ''}">S:${s.loc03S}</span> |
              <span style="${s.loc03W <= 0 && s.shareWE > 0.05 ? 'color:#fb7185;font-weight:800;' : ''}">W:${s.loc03W}</span>
            </div>`
-        : `<div style="font-size:0.65rem;margin-top:0.15rem;color:${s.daysOfStockOnHand < 2.0 ? '#fb7185' : '#94a3b8'};">Đủ ~${s.daysOfStockOnHand} ngày</div>`;
+        : `<div style="font-size:0.67rem;margin-top:0.15rem;color:${s.daysOfStockOnHand < 2.0 ? '#fb7185' : '#94a3b8'};">Đủ ~${s.daysOfStockOnHand} ngày</div>`;
 
       const stockoutAlertBadge = s.stockoutRegions.length > 0
-        ? `<div style="font-size:0.66rem;color:#fb7185;font-weight:800;margin-top:0.15rem;">🔴 Đứt kho: ${s.stockoutRegions.join(', ')}!</div>`
+        ? `<div style="font-size:0.67rem;color:#fb7185;font-weight:800;margin-top:0.15rem;">🔴 Đứt kho: ${s.stockoutRegions.join(', ')}!</div>`
         : '';
 
       return `
         <tr>
           <td>
-            <strong>${s.name}</strong>
-            ${s.isColdHit ? '<span class="badge-tcode rose">❄ Cold +5kg</span>' : ''}
+            <strong style="font-size:0.88rem;">${s.name}</strong>
+            ${s.isColdHit ? '<div><span class="badge-tcode rose">❄ Cold +5kg CO₂</span></div>' : ''}
           </td>
-          <td>€${fmtDec(s.costV04, 2)} | €${fmtDec(s.costV08, 2)}</td>
-          <td>${fmtDec(s.v04UnitCo2, 1)}kg | ${fmtDec(s.v08UnitCo2, 1)}kg</td>
-          <td style="${s.recommendedVendor === 'V04' ? 'color:#34d399;font-weight:700;' : ''}">€${fmtDec(s.v04LandedUnitCost, 2)}</td>
-          <td style="${s.recommendedVendor === 'V08' ? 'color:#60a5fa;font-weight:700;' : ''}">€${fmtDec(s.v08LandedUnitCost, 2)}</td>
+          <td style="font-size:0.77rem; line-height:1.38;">
+            <div style="${s.recommendedVendor === 'V04' ? 'color:#34d399;font-weight:700;' : 'color:#94a3b8;'}">V04: €${fmtDec(s.v04LandedUnitCost, 2)} <span style="font-size:0.68rem;">(${fmtDec(s.v04UnitCo2, 1)}kg)</span></div>
+            <div style="${s.recommendedVendor === 'V08' ? 'color:#60a5fa;font-weight:700;' : 'color:#94a3b8;'}">V08: €${fmtDec(s.v08LandedUnitCost, 2)} <span style="font-size:0.68rem;">(${fmtDec(s.v08UnitCo2, 1)}kg)</span></div>
+          </td>
           <td>
-            <span style="display:inline-block;padding:0.2rem 0.5rem;border-radius:4px;font-weight:800;background:${vColor}22;color:${vColor};border:1px solid ${vColor}66;">
+            <span style="display:inline-block;padding:0.22rem 0.55rem;border-radius:5px;font-weight:800;background:${vColor}22;color:${vColor};border:1px solid ${vColor}66;">
               ${s.recommendedVendor} (-€${fmtDec(s.savingsPerUnit, 2)})
             </span>
           </td>
@@ -298,24 +350,25 @@ document.addEventListener('DOMContentLoaded', () => {
             <input type="number" class="table-input log-inv-inp" data-sku="${s.code}" data-field="dailySalesRate" value="${s.dailySalesRate}" step="10" style="width:68px;" />
           </td>
           <td>
-            <input type="number" class="table-input log-inv-inp" data-sku="${s.code}" data-field="currentStockAndOpenPo" value="${s.currentStockAndOpenPo}" step="25" style="width:72px;" />
+            <input type="number" class="table-input log-inv-inp" data-sku="${s.code}" data-field="currentStockAndOpenPo" value="${s.currentStockAndOpenPo}" step="25" style="width:74px;" />
             ${locSubHtml}
           </td>
-          <td style="background:rgba(16,185,129,0.10);text-align:center;">
+          <td style="background:rgba(16,185,129,0.08);text-align:center;">
             ${orderCellHtml}
           </td>
-          <td class="click-copy-cell" data-copy-val="${s.md61TargetToEnter}" data-copy-label="MD61 ${s.shortName}" title="Bấm để copy số ${s.md61TargetToEnter}" style="background:rgba(59,130,246,0.22);color:#93c5fd;font-weight:900;font-size:0.95rem;text-align:center;">
+          <td class="click-copy-cell" data-copy-val="${s.md61TargetToEnter}" data-copy-label="MD61 ${s.shortName}" title="Bấm để copy lẻ số ${s.md61TargetToEnter}" style="background:rgba(59,130,246,0.22);color:#93c5fd;font-weight:900;font-size:1rem;text-align:center;">
             ${s.md61TargetToEnter.toLocaleString('en-US')}
           </td>
-          <td class="click-copy-cell" data-copy-val="${s.zmb1bTargetNO}\t${s.zmb1bTargetSO}\t${s.zmb1bTargetWE}" data-copy-label="ZMB1B ${s.shortName}" title="Bấm để copy dòng ZMB1B ${s.shortName}" style="font-size:0.76rem;color:#cbd5e1;">
-            03N:<strong>${s.zmb1bTargetNO}</strong> | 03S:<strong>${s.zmb1bTargetSO}</strong> | 03W:<strong>${s.zmb1bTargetWE}</strong>
+          <td class="click-copy-cell" data-copy-val="${s.zmb1bTargetNO}\t${s.zmb1bTargetSO}\t${s.zmb1bTargetWE}" data-copy-label="ZMB1B ${s.shortName}" title="Bấm để copy dòng ZMB1B ${s.shortName}" style="background:rgba(245,158,11,0.1);font-size:0.8rem;color:#fde68a;">
+            <strong>${s.zmb1bTargetNO}</strong> | <strong>${s.zmb1bTargetSO}</strong> | <strong>${s.zmb1bTargetWE}</strong>
+            <div style="font-size:0.65rem;color:#94a3b8;">Bắc ${s.shareNOPct}% • Nam ${s.shareSOPct}% • Tây ${s.shareWEPct}%</div>
             ${stockoutAlertBadge}
           </td>
-          <td class="click-copy-cell" data-copy-val="${fmtDec(s.recommendedPriceDC16, 2)}" data-copy-label="Giá VK32 ${s.shortName}" title="Bấm để copy giá ${fmtDec(s.recommendedPriceDC16, 2)}" style="background:rgba(16,185,129,0.16);color:#10b981;font-weight:800;font-size:0.95rem;">
+          <td class="click-copy-cell" data-copy-val="${fmtDec(s.recommendedPriceDC16, 2)}" data-copy-label="Giá VK32 ${s.shortName}" title="Bấm để copy lẻ giá ${fmtDec(s.recommendedPriceDC16, 2)}" style="background:rgba(16,185,129,0.16);color:#10b981;font-weight:900;font-size:1rem;">
             €${fmtDec(s.recommendedPriceDC16, 2)}
-            <div style="font-size:0.65rem;color:#94a3b8;font-weight:600;">${s.priceActionNote}</div>
+            <div style="font-size:0.66rem;color:#94a3b8;font-weight:600;">${s.priceActionNote}</div>
           </td>
-          <td style="color:#34d399;font-weight:700;">+€${fmtDec(s.netProfitPerUnit, 2)}</td>
+          <td style="color:#34d399;font-weight:800;font-size:0.9rem;">+€${fmtDec(s.netProfitPerUnit, 2)}</td>
         </tr>
       `;
     }).join('');
@@ -342,25 +395,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const cashWarning = res.totalPoCashNeeded > availableCash * 0.85;
     capSummaryEl.className = overCap ? 'alert-card danger' : (cashWarning ? 'alert-card warning' : 'alert-card');
     capSummaryEl.innerHTML = `
-      <div>
-        <strong>📊 Kiểm Tra Trần Kho MD61, Gộp Đơn PO (ME59N) &amp; Quỹ Tiền Mặt Weizen Bank:</strong><br/>
-        • Tổng Mức Tồn Kho Mục Tiêu gõ vào <code>MD61</code>: <strong style="color:${overCap ? '#fb7185' : '#34d399'};font-size:0.95rem;">${res.totalMd61TargetUnits.toLocaleString('en-US')} / 4,000 units</strong>
-        (${overCap ? `⚠️ Đang vượt trần ${res.totalMd61TargetUnits - 4000} units → Sẽ bị phạt €300 + 500kg CO₂e/1,000u khi hàng về!` : (res.wasCappedTo4000 ? '✅ Hệ thống đã tự động co tỷ lệ về ≤ 3,950 units để né phạt vượt kho 4,000u!' : '✅ Nằm an toàn trong trần 4,000 units miễn phí lưu kho!')})<br/>
-        • Chiến lược gộp PO (<code>ZME12 → ME59N</code>): <strong style="color:#60a5fa;">${res.portfolioPoFixedNote}</strong><br/>
-        • Tổng Lượng Đặt Mua Mới (PO Qty): <strong>${res.totalNewOrderUnits.toLocaleString('en-US')} units</strong> &rarr; Tiền mặt cần thanh toán (đã gồm ${fmtEur(res.portfolioPoFixedFeeEur)} phí PO): <strong style="color:${cashWarning ? '#fb7185' : '#fbbf24'};">${fmtEur(res.totalPoCashNeeded)}</strong> / Tiền mặt hiện có: <strong>${fmtEur(availableCash)}</strong>
-        ${res.wasCappedByCash ? ' <strong style="color:#34d399;">(🛡️ Đã tự động giới hạn PO trong 82% quỹ tiền mặt hiện có để chống âm tài khoản 113300 Weizen Bank!)</strong>' : (cashWarning ? ' <strong style="color:#fb7185;">(⚠️ Hãy tích ô "Chống Âm Tiền Mặt Weizen Bank" để hệ thống tự co đơn PO về ngưỡng an toàn!)</strong>' : ' <em>(An toàn tuyệt đối trước hạn mức thấu chi Weizen Bank).</em>')}
+      <div style="font-size:0.82rem; line-height:1.55;">
+        <strong>📊 Kiểm Tra An Toàn Kho Bãi, Đơn Gộp PO &amp; Tiền Mặt Weizen Bank:</strong>
+        Tổng đích <code>MD61</code>: <strong style="color:${overCap ? '#fb7185' : '#34d399'};">${res.totalMd61TargetUnits.toLocaleString('en-US')} / 4,000 hộp</strong>
+        ${overCap ? '⚠️ Vượt trần kho!' : (res.wasCappedTo4000 ? '(✅ Đã tự khóa ≤ 3,950 hộp)' : '(✅ Không tốn phí lưu kho)')}
+        &nbsp;•&nbsp; Chiến lược NCC: <strong style="color:#60a5fa;">${res.portfolioPoFixedNote}</strong>
+        &nbsp;•&nbsp; Chi phí PO này: <strong style="color:${cashWarning ? '#fb7185' : '#fbbf24'};">${fmtEur(res.totalPoCashNeeded)}</strong> / Tiền mặt: <strong>${fmtEur(availableCash)}</strong>
+        ${res.wasCappedByCash ? '<strong style="color:#34d399;">(🛡️ Đã co PO ≤ 82% Cash chống thấu chi!)</strong>' : ''}
       </div>
     `;
 
-    // Render 8 Disruptors Table
+    // Render 4-Column Proactive + Reactive 8 Disruptors Matrix
     const disTbody = document.getElementById('logistics-disruptors-tbody');
     disTbody.innerHTML = ERPsimEngine.LOGISTICS_DISRUPTORS.map(d => {
       const isAct = Boolean(activeFlags[d.id]);
       return `
         <tr class="${isAct ? 'active-tier' : ''}">
-          <td><strong style="color:#fbbf24;">${d.name} ${isAct ? '◀ ĐANG BẬT' : ''}</strong></td>
-          <td style="font-family:var(--font-sans);">${d.summary}</td>
-          <td style="font-family:var(--font-sans);color:#34d399;"><strong>Đối sách:</strong> ${d.counterStrategy}</td>
+          <td style="white-space:nowrap;"><strong style="color:#fbbf24;">${d.name} ${isAct ? '◀ ĐANG BẬT' : ''}</strong></td>
+          <td style="font-family:var(--font-sans); font-size:0.79rem; color:#cbd5e1;">${d.summary}</td>
+          <td style="font-family:var(--font-sans); font-size:0.79rem; color:#93c5fd;"><strong>🛡️ Chuẩn bị trước:</strong> ${d.preShield || ''}</td>
+          <td style="font-family:var(--font-sans); font-size:0.79rem; color:#34d399;"><strong>⚡ Xử lý ngay:</strong> ${d.counterStrategy}</td>
         </tr>
       `;
     }).join('');
@@ -573,7 +627,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-toggle-quick-paste').addEventListener('click', () => {
     const drawer = document.getElementById('tab1-quick-paste-drawer');
     if (drawer) {
-      drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
+      const opening = drawer.style.display === 'none';
+      drawer.style.display = opening ? 'block' : 'none';
+      if (opening) {
+        const ta = document.getElementById('tab1-raw-paste');
+        if (ta) setTimeout(() => ta.focus(), 30);
+      }
     }
   });
 
@@ -636,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-md61-preset-endgame').addEventListener('click', () => {
     document.getElementById('log-is-final-round').checked = true;
-    document.getElementById('log-day-in-round').value = '8';
+    document.getElementById('log-day-in-round').value = '7';
     document.getElementById('log-auto-order').checked = true;
     document.getElementById('log-coverage-days').value = 0;
     document.getElementById('log-zmb1b-mode').value = 'PUSH';
@@ -1147,15 +1206,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btn-load-sample-tsv').addEventListener('click', () => {
     document.getElementById('sap-raw-paste').value = SAMPLE_SAP_PASTE;
+    parseAndSyncAnySapReport(SAMPLE_SAP_PASTE, document.getElementById('sap-parse-status'));
   });
   document.getElementById('btn-parse-sap-paste').addEventListener('click', () => {
     parseAndSyncAnySapReport(document.getElementById('sap-raw-paste').value, document.getElementById('sap-parse-status'));
   });
+  document.getElementById('sap-raw-paste').addEventListener('paste', () => {
+    setTimeout(() => parseAndSyncAnySapReport(document.getElementById('sap-raw-paste').value, document.getElementById('sap-parse-status')), 30);
+  });
   document.getElementById('btn-tab1-sample-paste').addEventListener('click', () => {
     document.getElementById('tab1-raw-paste').value = SAMPLE_SAP_PASTE;
+    parseAndSyncAnySapReport(SAMPLE_SAP_PASTE, document.getElementById('tab1-paste-status'));
   });
   document.getElementById('btn-tab1-apply-paste').addEventListener('click', () => {
     parseAndSyncAnySapReport(document.getElementById('tab1-raw-paste').value, document.getElementById('tab1-paste-status'));
+  });
+  document.getElementById('tab1-raw-paste').addEventListener('paste', () => {
+    setTimeout(() => parseAndSyncAnySapReport(document.getElementById('tab1-raw-paste').value, document.getElementById('tab1-paste-status')), 30);
   });
 
   document.getElementById('btn-test-odata').addEventListener('click', async () => {
@@ -1466,6 +1533,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function initFioriVisualShortcuts() {
+    const quickBar = document.getElementById('fiori-quick-pills-bar');
+    if (quickBar) {
+      quickBar.innerHTML = `<strong style="font-size:0.75rem; color:#60a5fa; margin-right:0.2rem;">📸 Xem nhanh màn SAP:</strong>` +
+        FIORI_SCREENS.map((s, i) => {
+          const codeLabel = s.key === 'F01' ? 'F.01' : s.key;
+          const warnStyle = s.trapWarn ? 'border-color:rgba(244,63,94,0.65);color:#fda4af;background:rgba(244,63,94,0.16);' : '';
+          return `<button type="button" class="btn-fiori-eye fiori-quick-pill" data-idx="${i}" style="${warnStyle}" title="${s.fullTitle}">${i + 1}.${codeLabel}${s.trapWarn ? '⚠️' : ''}</button>`;
+        }).join('');
+      quickBar.querySelectorAll('.fiori-quick-pill').forEach(p => {
+        p.addEventListener('click', () => openFioriModalByIndex(Number(p.dataset.idx)));
+      });
+    }
+
     const dockGrid = document.getElementById('fiori-dock-grid');
     if (dockGrid) {
       dockGrid.innerHTML = FIORI_SCREENS.map((s, i) => {
