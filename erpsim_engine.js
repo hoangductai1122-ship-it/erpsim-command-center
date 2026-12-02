@@ -422,7 +422,8 @@ const ERPsimEngine = (() => {
       let zmb1bTargetSO;
       let zmb1bTargetWE;
 
-      const targetRegDays = recommendedZmb1bFreqDays + 1.5;
+      // Push ~70-75% of stock out to regional warehouses (03N/03S/03W) to prevent regional stockouts & limit SLoc 03 Flash Flood exposure
+      const targetRegDays = recommendedZmb1bFreqDays + 2.5;
       const idealNO = Math.round(s.dailySalesRate * targetRegDays * s.shareNO);
       const idealSO = Math.round(s.dailySalesRate * targetRegDays * s.shareSO);
       const idealWE = Math.round(s.dailySalesRate * targetRegDays * s.shareWE);
