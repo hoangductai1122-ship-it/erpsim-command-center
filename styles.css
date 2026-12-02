@@ -723,3 +723,33 @@ table.data-table tr.active-tier td {
   background: #0b111e;
   border-top: 1px solid #334155;
 }
+
+.copy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.24rem 0.52rem;
+  border-radius: 5px;
+  background: #172033;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.copy-chip:hover {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.click-copy-cell {
+  cursor: pointer;
+  user-select: text;
+  transition: background 0.15s ease;
+}
+
+.click-copy-cell:hover {
+  outline: 1px dashed rgba(52, 211, 153, 0.7);
+}

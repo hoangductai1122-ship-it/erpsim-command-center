@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ERPsim Logistics Sustainability (Preset 3) — Trung Tâm Giải Ngược &amp; Tối Ưu Hóa Thuật Toán</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261202b" />
 </head>
 <body>
 
@@ -321,15 +321,22 @@
             <div style="font-size:0.74rem; color:#cbd5e1;" id="zmb1b-live-recommendation">
               Khuyến nghị ZMB1B: Chế độ <strong>PULL</strong> • Chu kỳ <strong>2 ngày/lần</strong> • <strong>BỎ TÍCH Sales from SLoc 03 ngay từ Ngày 1</strong> để giữ chuẩn xanh AAA+!
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center;">
-              <button class="btn btn-outline" id="btn-copy-md61" style="padding:0.2rem 0.55rem; font-size:0.72rem; border-color:#60a5fa; color:#93c5fd;">📋 Copy 6 Số MD61</button>
-              <button type="button" class="btn-fiori-eye" data-fiori="MD61" title="Xem ảnh màn hình MD61">🖼️ MD61</button>
-              <button type="button" class="btn-fiori-eye" data-fiori="ME59N" title="Xem ảnh màn hình ME59N">🖼️ ME59N</button>
-              <button class="btn btn-outline" id="btn-copy-vk32" style="padding:0.2rem 0.55rem; font-size:0.72rem; border-color:#10b981; color:#6ee7b7;">📋 Copy 6 Giá VK32</button>
-              <button type="button" class="btn-fiori-eye" data-fiori="VK32" title="Xem ảnh màn hình VK32">🖼️ VK32</button>
-              <button class="btn btn-outline" id="btn-copy-zmb1b" style="padding:0.2rem 0.55rem; font-size:0.72rem; border-color:#f59e0b; color:#fcd34d;">📋 Copy Bảng ZMB1B (6×3)</button>
-              <button type="button" class="btn-fiori-eye" data-fiori="ZMB1B" title="Xem ảnh màn hình ZMB1B">🖼️ ZMB1B</button>
-              <span id="copy-toast-msg" style="font-size:0.72rem; color:#34d399; font-weight:700;"></span>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+              <button type="button" class="btn btn-outline" id="btn-copy-md61" style="padding:0.28rem 0.7rem; font-size:0.76rem; border-color:#60a5fa; color:#93c5fd;">📋 Copy 6 Số MD61</button>
+              <button type="button" class="btn btn-outline" id="btn-copy-vk32" style="padding:0.28rem 0.7rem; font-size:0.76rem; border-color:#10b981; color:#6ee7b7;">📋 Copy 6 Giá VK32</button>
+              <button type="button" class="btn btn-outline" id="btn-copy-zmb1b" style="padding:0.28rem 0.7rem; font-size:0.76rem; border-color:#f59e0b; color:#fcd34d;">📋 Copy Bảng ZMB1B (6×3)</button>
+              <span id="copy-toast-msg" style="font-size:0.75rem; color:#34d399; font-weight:800;"></span>
+            </div>
+          </div>
+          <!-- Instant Visible Copy Buffer (guarantees 100% copy success + 1-click single-cell copy) -->
+          <div id="copied-buffer-drawer" style="display:none; margin-top:0.55rem; padding:0.55rem 0.75rem; border-radius:7px; background:#090d16; border:1px solid rgba(16,185,129,0.45);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+              <span id="copied-buffer-title" style="font-size:0.75rem; font-weight:800; color:#34d399;">✅ ĐÃ COPY VÀO CLIPBOARD (Nhấn Ctrl+V vào SAP hoặc bấm từng ô nhỏ dưới đây để copy lẻ):</span>
+              <button type="button" class="btn btn-outline" id="btn-close-copied-drawer" style="padding:0.1rem 0.45rem; font-size:0.68rem;">Ẩn</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 220px; gap:0.6rem; align-items:start;">
+              <div id="copied-chips-wrap" style="display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+              <textarea id="copied-raw-box" class="form-control" rows="3" readonly style="font-size:0.75rem; padding:0.35rem 0.5rem; background:#111827; color:#6ee7b7; border-color:#10b981;"></textarea>
             </div>
           </div>
         </div>
@@ -343,13 +350,13 @@
                 <th>CO₂/Unit (V04 | V08)</th>
                 <th>Giá Vốn Thực (V04)</th>
                 <th>Giá Vốn Thực (V08)</th>
-                <th>CHỌN NCC <button type="button" class="btn-fiori-eye" data-fiori="ZME12">🖼️ ZME12</button></th>
-                <th>Bán TB/ngày <button type="button" class="btn-fiori-eye" data-fiori="ZVC2">🖼️ ZVC2</button></th>
-                <th>Tồn Kho <button type="button" class="btn-fiori-eye" data-fiori="ZMB52">🖼️ ZMB52</button></th>
+                <th>CHỌN NCC (ZME12)</th>
+                <th>Bán TB/ngày (ZVC2)</th>
+                <th>Tồn Kho (ZMB52)</th>
                 <th style="background:rgba(16,185,129,0.14);color:#6ee7b7;">LƯỢNG ĐẶT THÊM</th>
-                <th style="background:#1e3a8a;color:#93c5fd;">CON SỐ MD61 <button type="button" class="btn-fiori-eye" data-fiori="MD61">🖼️</button></th>
-                <th>ZMB1B (N | S | W) <button type="button" class="btn-fiori-eye" data-fiori="ZMB1B">🖼️</button></th>
-                <th>GIÁ VK32 (DC 16) <button type="button" class="btn-fiori-eye" data-fiori="VK32">🖼️</button></th>
+                <th style="background:#1e3a8a;color:#93c5fd;">CON SỐ GÕ VÀO MD61</th>
+                <th>ZMB1B (03N | 03S | 03W)</th>
+                <th>GIÁ TỐI ƯU VK32 (DC 16)</th>
                 <th>Lãi Ròng /Unit</th>
               </tr>
             </thead>
@@ -957,6 +964,7 @@
           <div id="fiori-hotspots-layer"></div>
         </div>
         <div>
+          <div id="fiori-modal-live-copy" style="display:none; margin-bottom:0.7rem; padding:0.6rem 0.7rem; border-radius:8px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.45);"></div>
           <div style="font-size:0.8rem; font-weight:800; color:#60a5fa; margin-bottom:0.55rem;">
             🎯 CÁC ĐIỂM PHẢI BẤM TRÊN MÀN HÌNH NÀY:
           </div>
@@ -968,7 +976,7 @@
     </div>
   </div>
 
-  <script src="erpsim_engine.js"></script>
-  <script src="app.js"></script>
+  <script src="erpsim_engine.js?v=20261202b"></script>
+  <script src="app.js?v=20261202b"></script>
 </body>
 </html>
