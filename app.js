@@ -424,22 +424,67 @@ document.addEventListener('DOMContentLoaded', () => {
     const el = document.getElementById(targetId);
     if (!el) return;
     el.textContent = msg;
-    setTimeout(() => { el.textContent = ''; }, 3200);
+    setTimeout(() => { el.textContent = ''; }, 3500);
+  }
+
+  function legacyExecCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyTextRobust(text, successMsg, targetId = 'copy-toast-msg') {
+    if (!text) {
+      showCopyToast('⚠️ Chưa có dữ liệu để copy!', targetId);
+      return;
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text)
+        .then(() => showCopyToast(successMsg, targetId))
+        .catch(() => {
+          if (legacyExecCopy(text)) {
+            showCopyToast(successMsg, targetId);
+          } else {
+            window.prompt('Trình duyệt đang chặn Clipboard — hãy nhấn Ctrl+C để copy:', text);
+            showCopyToast('📋 Đã mở hộp copy thủ công (Ctrl+C)!', targetId);
+          }
+        });
+    } else if (legacyExecCopy(text)) {
+      showCopyToast(successMsg, targetId);
+    } else {
+      window.prompt('Trình duyệt đang chặn Clipboard — hãy nhấn Ctrl+C để copy:', text);
+      showCopyToast('📋 Đã mở hộp copy thủ công (Ctrl+C)!', targetId);
+    }
   }
 
   document.getElementById('btn-copy-md61').addEventListener('click', () => {
     const text = lastSolvedAnalysis.map(s => s.md61TargetToEnter).join('\n');
-    navigator.clipboard.writeText(text).then(() => showCopyToast('✅ Đã copy 6 số MD61 (dán thẳng vào cột tháng 2)!'));
+    copyTextRobust(text, '✅ Đã copy 6 số MD61 (dán thẳng vào cột tháng 2)!');
   });
 
   document.getElementById('btn-copy-vk32').addEventListener('click', () => {
     const text = lastSolvedAnalysis.map(s => fmtDec(s.recommendedPriceDC16, 2)).join('\n');
-    navigator.clipboard.writeText(text).then(() => showCopyToast('✅ Đã copy 6 giá bán tối ưu VK32 (DC 16)!'));
+    copyTextRobust(text, '✅ Đã copy 6 giá bán tối ưu VK32 (DC 16)!');
   });
 
   document.getElementById('btn-copy-zmb1b').addEventListener('click', () => {
     const text = lastSolvedAnalysis.map(s => `${s.zmb1bTargetNO}\t${s.zmb1bTargetSO}\t${s.zmb1bTargetWE}`).join('\n');
-    navigator.clipboard.writeText(text).then(() => showCopyToast('✅ Đã copy đúng 6×3 số ZMB1B (North / South / West — không kèm tiêu đề)!'));
+    copyTextRobust(text, '✅ Đã copy đúng 6×3 số ZMB1B (North / South / West — không kèm tiêu đề)!');
   });
 
   document.getElementById('btn-toggle-quick-paste').addEventListener('click', () => {
@@ -599,7 +644,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnCopyTab2Vk32) {
     btnCopyTab2Vk32.addEventListener('click', () => {
       const text = lastTab2SolvedPrices.map(p => fmtDec(p, 2)).join('\n');
-      navigator.clipboard.writeText(text).then(() => showCopyToast('✅ Đã copy 6 giá P* VK32!', 'tab2-copy-toast'));
+      copyTextRobust(text, '✅ Đã copy 6 giá P* VK32!', 'tab2-copy-toast');
     });
   }
 
@@ -607,7 +652,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnCopyTab2Zmb1b) {
     btnCopyTab2Zmb1b.addEventListener('click', () => {
       const text = lastSolvedAnalysis.map(s => `${s.zmb1bTargetNO}\t${s.zmb1bTargetSO}\t${s.zmb1bTargetWE}`).join('\n');
-      navigator.clipboard.writeText(text).then(() => showCopyToast('✅ Đã copy đúng 6×3 số ZMB1B!', 'tab2-copy-toast'));
+      copyTextRobust(text, '✅ Đã copy đúng 6×3 số ZMB1B!', 'tab2-copy-toast');
     });
   }
 
