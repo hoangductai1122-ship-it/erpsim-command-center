@@ -79,17 +79,11 @@
         <!-- 1. COMPACT TOP BAR: 5-ROUND TOURNAMENT SELECTOR + DAY + QUICK PASTE -->
         <div class="stat-box" style="margin-bottom: 0.75rem; border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.08); padding: 0.7rem 0.95rem;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.65rem;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.42rem;">
-              <strong style="color:#34d399; font-size:0.82rem;">⏱️ CHỌN HIỆP (5 ROUND):</strong>
-              <button type="button" class="btn btn-primary round-quick-btn" data-round="1" data-tax="0.10" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 1: Khai cuộc • Thuế gốc €0.10/kg • ZVAL ×80">Hiệp 1 (€0.10)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="2" data-tax="0.10" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 2: Xúc xắc #1 • Thuế gốc vẫn €0.10/kg (+€0.20 nếu dính Event 2) • ZVAL ×40">Hiệp 2 (€0.10)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="3" data-tax="0.15" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 3: Xúc xắc #2 • Thuế gốc tăng +€0.05 lên €0.15/kg • ZVAL ×26.7">Hiệp 3 (€0.15)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="4" data-tax="0.15" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 4: Xúc xắc #3 • Hiệp bản lề tạo đà cho H5 • Thuế gốc €0.15/kg • ZVAL ×20">Hiệp 4 (€0.15)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="5" data-tax="0.20" style="padding:0.25rem 0.62rem; font-size:0.74rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" title="Hiệp 5 Chung kết: Xúc xắc #4 • Thuế gốc lên €0.20/kg • Tự bật chế độ Hiệp Cuối • ZVAL ×16!">🏁 Hiệp 5 (€0.20)</button>
-
-              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.75rem; margin-left:0.15rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem;">
+              <strong style="color:#34d399; font-size:0.82rem;">⏱️ LỊCH THI ĐẤU &amp; NGÀY:</strong>
+              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.76rem;">
                 <span style="color:#94a3b8;">Tổng thi:</span>
-                <select id="log-total-rounds" class="form-control" style="padding:0.2rem 0.35rem; font-size:0.74rem; width:92px;" title="Số hiệp chính thức của giải đấu (tự động tích Hiệp Cuối khi bấm vào hiệp cuối!)">
+                <select id="log-total-rounds" class="form-control" style="padding:0.22rem 0.4rem; font-size:0.75rem; width:96px;" title="Số hiệp chính thức của giải đấu (tự động tích Hiệp Cuối khi bấm vào hiệp cuối!)">
                   <option value="4">4 Hiệp</option>
                   <option value="5" selected>5 Hiệp ★</option>
                   <option value="6">6 Hiệp</option>
@@ -98,9 +92,9 @@
                 </select>
               </div>
 
-              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.76rem; margin-left:0.1rem;">
+              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.76rem;">
                 <span>Ngày:</span>
-                <select id="log-day-in-round" class="form-control" style="padding:0.22rem 0.45rem; font-size:0.75rem; width:208px;">
+                <select id="log-day-in-round" class="form-control" style="padding:0.22rem 0.45rem; font-size:0.75rem; width:220px;">
                   <option value="1">Ngày 1 (Sửa VK32 + ZMB1B + PO #1)</option>
                   <option value="2">Ngày 2 (Kiểm tra hàng ra 3 miền)</option>
                   <option value="3">Ngày 3 (Dán ZVA05 khóa 3 miền)</option>
@@ -113,7 +107,7 @@
                   <option value="10">Ngày 10 (🛡️ Chờ tung xúc xắc / Chốt sổ)</option>
                 </select>
               </div>
-              <label style="font-size:0.75rem; display:flex; align-items:center; gap:0.3rem; cursor:pointer; color:#fb7185;">
+              <label style="font-size:0.76rem; display:flex; align-items:center; gap:0.3rem; cursor:pointer; color:#fb7185;">
                 <input type="checkbox" id="log-is-final-round" /> <strong>Hiệp Cuối</strong>
               </label>
             </div>
@@ -127,7 +121,7 @@
             </div>
           </div>
 
-          <!-- Interactive 5-Round Strategic Roadmap Strip -->
+          <!-- Single Unified 5-Round Selector & Roadmap Strip -->
           <div class="five-round-strip" id="five-round-roadmap-strip"></div>
           <div id="five-round-live-coach" style="margin-top:0.45rem; font-size:0.76rem; color:#e2e8f0; background:rgba(15,23,42,0.75); padding:0.38rem 0.65rem; border-radius:6px; border-left:3px solid #3b82f6;"></div>
 
@@ -1080,7 +1074,7 @@
     </div>
   </div>
 
-  <script src="erpsim_engine.js?v=20261203a"></script>
-  <script src="app.js?v=20261203a"></script>
+  <script src="erpsim_engine.js?v=20261203b"></script>
+  <script src="app.js?v=20261203b"></script>
 </body>
 </html>
