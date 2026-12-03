@@ -60,17 +60,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const logInputs = [
     'log-base-tax', 'log-po-lot', 'log-total-stock', 'log-transfers-day',
     'log-reg-orders', 'log-dir-orders', 'log-coverage-days', 'log-auto-order', 'log-cap-4000',
-    'log-cap-cash', 'log-available-cash', 'log-zmb1b-mode', 'log-day-in-round', 'log-is-final-round',
+    'log-cap-cash', 'log-available-cash', 'log-zmb1b-mode', 'log-day-in-round', 'log-total-rounds', 'log-is-final-round',
     'log-auto-sync-totals',
     'dis-1-cold', 'dis-1-combo', 'dis-2-carbon', 'dis-3-supplier', 'dis-3-vendor',
     'dis-4-gridlock', 'dis-5-glitch', 'dis-6-breach', 'dis-7-flood', 'dis-7-warehouse', 'dis-8-ai'
   ];
 
   function buildSolverParams(overrideLot) {
+    const totalMatchRounds = Math.max(1, numVal('log-total-rounds', 5));
     return {
       roundNumber: currentRoundNumber,
+      totalMatchRounds,
       dayInRound: Math.max(1, numVal('log-day-in-round', 4)),
-      isFinalRound: document.getElementById('log-is-final-round').checked,
+      isFinalRound: document.getElementById('log-is-final-round').checked || currentRoundNumber >= totalMatchRounds,
       baseCarbonTax: numVal('log-base-tax', 0.10),
       orderLotSizePerPo: overrideLot !== undefined ? overrideLot : Math.max(50, numVal('log-po-lot', 1800)),
       totalWarehouseUnits: numVal('log-total-stock', 1800),
@@ -127,6 +129,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     lastSolvedAnalysis = res.skuAnalysis;
+
+    // 0. Render 5-Round Strategic Roadmap Strip & Live Round/Day Coach
+    const totalMatchRounds = Math.max(1, numVal('log-total-rounds', 5));
+    const dayNow = Math.max(1, numVal('log-day-in-round', 4));
+    const stripEl = document.getElementById('five-round-roadmap-strip');
+    if (stripEl && ERPsimEngine.FIVE_ROUND_ROADMAP) {
+      stripEl.innerHTML = ERPsimEngine.FIVE_ROUND_ROADMAP.map(rm => {
+        const isAct = rm.round === currentRoundNumber;
+        const isThisFinal = rm.round === totalMatchRounds;
+        const titleColor = isThisFinal ? '#fda4af' : (isAct ? '#34d399' : '#93c5fd');
+        const tagText = isThisFinal ? `🏁 Chung Kết • ×${rm.aaaMult}` : `ZVAL ×${rm.aaaMult}`;
+        return `
+          <button type="button" class="round-step-card ${isAct ? 'active' : ''} ${isThisFinal ? 'is-final' : ''}" data-jump-round="${rm.round}">
+            <div class="round-step-head">
+              <span style="color:${titleColor};">Hiệp ${rm.round} (€${fmtDec(rm.baseTax, 2)})</span>
+              <span class="badge-tcode ${isThisFinal ? 'rose' : (isAct ? 'emerald' : '')}" style="font-size:0.63rem;padding:0.05rem 0.32rem;">${tagText}</span>
+            </div>
+            <div class="round-step-desc">${rm.diceLabel}</div>
+          </button>
+        `;
+      }).join('');
+      stripEl.querySelectorAll('.round-step-card').forEach(card => {
+        card.addEventListener('click', () => applyRoundSelection(Number(card.dataset.jumpRound) || 1));
+      });
+    }
+
+    const coachEl = document.getElementById('five-round-live-coach');
+    if (coachEl && ERPsimEngine.FIVE_ROUND_ROADMAP) {
+      const rmInfo = ERPsimEngine.FIVE_ROUND_ROADMAP.find(r => r.round === currentRoundNumber) || ERPsimEngine.FIVE_ROUND_ROADMAP[4];
+      coachEl.style.borderLeftColor = res.effectiveIsFinalRound ? '#f43f5e' : '#10b981';
+      coachEl.innerHTML = `
+        <strong style="color:${res.effectiveIsFinalRound ? '#fda4af' : '#34d399'};">
+          🎯 Chiến thuật Hiệp ${currentRoundNumber}/${totalMatchRounds} • Ngày ${dayNow}/10 ${res.effectiveIsFinalRound ? '(HIỆP CHUNG KẾT CHỐT ĐIỂM!)' : ''} — Hệ số ZVAL tại AAA+: ×${res.aaaValuationMultiplier} lần Lãi ròng:
+        </strong>
+        <span style="color:#cbd5e1; margin-left:0.3rem;">${rmInfo.focus}</span>
+      `;
+    }
 
     // 1. Update HERO ACTION CARD ① (VK32)
     const heroVk32Sub = document.getElementById('hero-vk32-sub');
@@ -432,28 +471,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Quick Round Buttons
-  document.querySelectorAll('.round-quick-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.round-quick-btn').forEach(b => {
+  // Quick Round Selection (Rounds 1..5 + Auto Final-Round Sync)
+  function applyRoundSelection(roundNum) {
+    const totalMatchRounds = Math.max(1, numVal('log-total-rounds', 5));
+    currentRoundNumber = Math.max(1, Number(roundNum) || 1);
+
+    document.querySelectorAll('.round-quick-btn').forEach(b => {
+      const bRound = Number(b.dataset.round) || 1;
+      if (bRound === currentRoundNumber) {
+        b.classList.remove('btn-outline');
+        b.classList.add('btn-primary');
+      } else {
         b.classList.remove('btn-primary');
         b.classList.add('btn-outline');
-      });
-      btn.classList.remove('btn-outline');
-      btn.classList.add('btn-primary');
-
-      currentRoundNumber = Number(btn.dataset.round) || 1;
-      const tax = Number(btn.dataset.tax) || 0.10;
-      document.getElementById('log-base-tax').value = fmtDec(tax, 2);
-      const dayInRound = Math.max(1, numVal('log-day-in-round', 4));
-      const elapsedEl = document.getElementById('val-elapsed');
-      if (elapsedEl) {
-        elapsedEl.value = (currentRoundNumber - 1) * 10 + dayInRound;
-        updateValuationModule();
       }
-      updateLogisticsPreset3Module();
+    });
+
+    const tax = ERPsimEngine.getPreset3BaseCarbonTax
+      ? ERPsimEngine.getPreset3BaseCarbonTax(currentRoundNumber)
+      : 0.10;
+    document.getElementById('log-base-tax').value = fmtDec(tax, 2);
+
+    // Automatically check/uncheck "Hiệp Cuối" when switching to/from the final tournament round (e.g. Hiệp 5 of 5!)
+    const isNowFinal = currentRoundNumber >= totalMatchRounds;
+    document.getElementById('log-is-final-round').checked = isNowFinal;
+
+    const dayInRound = Math.max(1, numVal('log-day-in-round', 4));
+    if (isNowFinal && dayInRound >= 7) {
+      document.getElementById('log-zmb1b-mode').value = 'PUSH';
+    } else if (!isNowFinal && document.getElementById('log-zmb1b-mode').value === 'PUSH') {
+      document.getElementById('log-zmb1b-mode').value = 'PULL';
+    }
+
+    const elapsedEl = document.getElementById('val-elapsed');
+    if (elapsedEl) {
+      elapsedEl.value = (currentRoundNumber - 1) * 10 + dayInRound;
+      updateValuationModule();
+    }
+    updateLogisticsPreset3Module();
+  }
+
+  document.querySelectorAll('.round-quick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyRoundSelection(Number(btn.dataset.round) || 1);
     });
   });
+
+  const totalRoundsSelect = document.getElementById('log-total-rounds');
+  if (totalRoundsSelect) {
+    totalRoundsSelect.addEventListener('change', () => {
+      const totalMatchRounds = Math.max(1, numVal('log-total-rounds', 5));
+      document.getElementById('log-is-final-round').checked = (currentRoundNumber >= totalMatchRounds);
+      updateLogisticsPreset3Module();
+    });
+  }
 
   document.getElementById('log-day-in-round').addEventListener('change', () => {
     const dayInRound = Math.max(1, numVal('log-day-in-round', 4));
@@ -641,6 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnR1D1) {
     btnR1D1.addEventListener('click', () => {
       document.getElementById('log-day-in-round').value = '1';
+      document.getElementById('log-zmb1b-mode').value = 'PULL';
       document.getElementById('log-is-final-round').checked = false;
       document.getElementById('log-auto-order').checked = true;
       document.getElementById('log-cap-4000').checked = true;
@@ -662,7 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
         st.salesSO = 100;
         st.salesWE = 100;
       });
-      updateLogisticsPreset3Module();
+      applyRoundSelection(1);
     });
   }
 
@@ -694,11 +766,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   document.getElementById('btn-md61-preset-endgame').addEventListener('click', () => {
-    document.getElementById('log-is-final-round').checked = true;
+    const totalMatchRounds = Math.max(1, numVal('log-total-rounds', 5));
     document.getElementById('log-day-in-round').value = '7';
     document.getElementById('log-auto-order').checked = true;
-    document.getElementById('log-coverage-days').value = 0;
     document.getElementById('log-zmb1b-mode').value = 'PUSH';
+    applyRoundSelection(Math.min(5, totalMatchRounds));
+    document.getElementById('log-is-final-round').checked = true;
     updateLogisticsPreset3Module();
   });
 
@@ -934,6 +1007,23 @@ document.addEventListener('DOMContentLoaded', () => {
       el.addEventListener('change', updateValuationModule);
     }
   });
+
+  const btnTeamER5 = document.getElementById('btn-load-team-e-r5');
+  if (btnTeamER5) {
+    btnTeamER5.addEventListener('click', () => {
+      document.getElementById('val-profit').value = 92500;
+      document.getElementById('val-elapsed').value = 50;
+      document.getElementById('val-rounds').value = 8;
+      document.getElementById('val-co2-unit').value = 3.85;
+      document.getElementById('val-use-esg').checked = true;
+      document.getElementById('val-cash').value = 285000;
+      document.getElementById('val-ar').value = 68000;
+      document.getElementById('val-loans').value = 0;
+      document.getElementById('val-ap').value = 0;
+      document.getElementById('val-inventory').value = 55000;
+      updateValuationModule();
+    });
+  }
 
   const btnTeamER2 = document.getElementById('btn-load-team-e-r2');
   if (btnTeamER2) {

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ERPsim Logistics Sustainability (Preset 3) — Trung Tâm Điều Hành &amp; Phòng Vệ Rủi Ro</title>
-  <link rel="stylesheet" href="styles.css?v=20261202c" />
+  <title>ERPsim Logistics Sustainability (Preset 3 • 5 Rounds) — Trung Tâm Điều Hành &amp; Phòng Vệ Rủi Ro</title>
+  <link rel="stylesheet" href="styles.css?v=20261203a" />
 </head>
 <body>
 
@@ -76,31 +76,44 @@
     <section id="tab-logistics-disruptors" class="tab-pane active">
       <div class="panel">
 
-        <!-- 1. COMPACT TOP BAR: ROUND/DAY + QUICK PASTE + 11 FIORI SCREENS -->
+        <!-- 1. COMPACT TOP BAR: 5-ROUND TOURNAMENT SELECTOR + DAY + QUICK PASTE -->
         <div class="stat-box" style="margin-bottom: 0.75rem; border-left: 3px solid #10b981; background: rgba(16, 185, 129, 0.08); padding: 0.7rem 0.95rem;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.65rem;">
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
-              <strong style="color:#34d399; font-size:0.82rem;">⏱️ HIỆP &amp; NGÀY:</strong>
-              <button type="button" class="btn btn-primary round-quick-btn" data-round="1" data-tax="0.10" style="padding:0.25rem 0.6rem; font-size:0.75rem;" title="Chuẩn Preset 3: Thuế gốc tăng +€0.05 mỗi 2 hiệp">Hiệp 1 (€0.10)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="2" data-tax="0.10" style="padding:0.25rem 0.6rem; font-size:0.75rem;" title="Chuẩn Preset 3: Hiệp 2 thuế gốc vẫn €0.10 (+€0.20 nếu dính Event 2)">Hiệp 2 (€0.10)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="3" data-tax="0.15" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Hiệp 3 (€0.15)</button>
-              <button type="button" class="btn btn-outline round-quick-btn" data-round="4" data-tax="0.15" style="padding:0.25rem 0.6rem; font-size:0.75rem;">Hiệp 4 (€0.15)</button>
-              <div style="display:flex; align-items:center; gap:0.35rem; font-size:0.78rem; margin-left:0.25rem;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.42rem;">
+              <strong style="color:#34d399; font-size:0.82rem;">⏱️ CHỌN HIỆP (5 ROUND):</strong>
+              <button type="button" class="btn btn-primary round-quick-btn" data-round="1" data-tax="0.10" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 1: Khai cuộc • Thuế gốc €0.10/kg • ZVAL ×80">Hiệp 1 (€0.10)</button>
+              <button type="button" class="btn btn-outline round-quick-btn" data-round="2" data-tax="0.10" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 2: Xúc xắc #1 • Thuế gốc vẫn €0.10/kg (+€0.20 nếu dính Event 2) • ZVAL ×40">Hiệp 2 (€0.10)</button>
+              <button type="button" class="btn btn-outline round-quick-btn" data-round="3" data-tax="0.15" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 3: Xúc xắc #2 • Thuế gốc tăng +€0.05 lên €0.15/kg • ZVAL ×26.7">Hiệp 3 (€0.15)</button>
+              <button type="button" class="btn btn-outline round-quick-btn" data-round="4" data-tax="0.15" style="padding:0.25rem 0.58rem; font-size:0.74rem;" title="Hiệp 4: Xúc xắc #3 • Hiệp bản lề tạo đà cho H5 • Thuế gốc €0.15/kg • ZVAL ×20">Hiệp 4 (€0.15)</button>
+              <button type="button" class="btn btn-outline round-quick-btn" data-round="5" data-tax="0.20" style="padding:0.25rem 0.62rem; font-size:0.74rem; border-color:rgba(244,63,94,0.55); color:#fda4af;" title="Hiệp 5 Chung kết: Xúc xắc #4 • Thuế gốc lên €0.20/kg • Tự bật chế độ Hiệp Cuối • ZVAL ×16!">🏁 Hiệp 5 (€0.20)</button>
+
+              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.75rem; margin-left:0.15rem;">
+                <span style="color:#94a3b8;">Tổng thi:</span>
+                <select id="log-total-rounds" class="form-control" style="padding:0.2rem 0.35rem; font-size:0.74rem; width:92px;" title="Số hiệp chính thức của giải đấu (tự động tích Hiệp Cuối khi bấm vào hiệp cuối!)">
+                  <option value="4">4 Hiệp</option>
+                  <option value="5" selected>5 Hiệp ★</option>
+                  <option value="6">6 Hiệp</option>
+                  <option value="7">7 Hiệp</option>
+                  <option value="8">8 Hiệp</option>
+                </select>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.3rem; font-size:0.76rem; margin-left:0.1rem;">
                 <span>Ngày:</span>
-                <select id="log-day-in-round" class="form-control" style="padding:0.22rem 0.45rem; font-size:0.76rem; width:215px;">
+                <select id="log-day-in-round" class="form-control" style="padding:0.22rem 0.45rem; font-size:0.75rem; width:208px;">
                   <option value="1">Ngày 1 (Sửa VK32 + ZMB1B + PO #1)</option>
                   <option value="2">Ngày 2 (Kiểm tra hàng ra 3 miền)</option>
                   <option value="3">Ngày 3 (Dán ZVA05 khóa 3 miền)</option>
                   <option value="4" selected>Ngày 4 (Cân bằng tồn kho)</option>
                   <option value="5">Ngày 5 (Điểm vàng đặt PO #2)</option>
                   <option value="6">Ngày 6 (Chốt hạn cuối đặt PO #2!)</option>
-                  <option value="7">Ngày 7 (Tản hàng từ 03 ra 3 miền)</option>
+                  <option value="7">Ngày 7 (Ngừng PO nếu H5 Chung kết!)</option>
                   <option value="8">Ngày 8 (🛡️ KHÓA PO chống Lũ Quét!)</option>
                   <option value="9">Ngày 9 (🛡️ KHÓA PO + Đẩy 03 ≤ 20%)</option>
-                  <option value="10">Ngày 10 (🛡️ Chờ tung xúc xắc hiệp mới)</option>
+                  <option value="10">Ngày 10 (🛡️ Chờ tung xúc xắc / Chốt sổ)</option>
                 </select>
               </div>
-              <label style="font-size:0.76rem; display:flex; align-items:center; gap:0.35rem; cursor:pointer; color:#fb7185; margin-left:0.2rem;">
+              <label style="font-size:0.75rem; display:flex; align-items:center; gap:0.3rem; cursor:pointer; color:#fb7185;">
                 <input type="checkbox" id="log-is-final-round" /> <strong>Hiệp Cuối</strong>
               </label>
             </div>
@@ -113,6 +126,10 @@
               </button>
             </div>
           </div>
+
+          <!-- Interactive 5-Round Strategic Roadmap Strip -->
+          <div class="five-round-strip" id="five-round-roadmap-strip"></div>
+          <div id="five-round-live-coach" style="margin-top:0.45rem; font-size:0.76rem; color:#e2e8f0; background:rgba(15,23,42,0.75); padding:0.38rem 0.65rem; border-radius:6px; border-left:3px solid #3b82f6;"></div>
 
           <!-- Collapsible Quick SAP Paste Box right inside Tab 1 -->
           <div id="tab1-quick-paste-drawer" style="display:none; margin-top:0.7rem; padding-top:0.7rem; border-top:1px dashed var(--border);">
@@ -593,14 +610,17 @@
               Nhập Chỉ Số Tài Chính <button type="button" class="btn-fiori-eye" data-fiori="F01">🖼️ Xem màn hình F.01</button> <span class="badge-tcode emerald">ZVAL</span>
             </div>
             <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-              <button class="btn btn-primary" id="btn-load-team-e-r2" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
-                ⭐ Thực Chiến Team E (Hết R2)
+              <button type="button" class="btn btn-emerald" id="btn-load-team-e-r5" style="padding: 0.3rem 0.58rem; font-size: 0.72rem;" title="Mô phỏng điểm chốt sổ Chung kết Hiệp 5 (Elapsed = 50 ngày • Hệ số ×16 lần Lãi ròng!)">
+                🏁 Đích Chung Kết Hiệp 5 (×16)
               </button>
-              <button class="btn btn-outline" id="btn-load-start-demo" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
-                Khai Cuộc (AAA+)
+              <button type="button" class="btn btn-primary" id="btn-load-team-e-r2" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
+                ⭐ Thực Chiến Team E (R2)
               </button>
-              <button class="btn btn-outline" id="btn-load-endgame-demo" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
-                Mẫu Nợ Cao
+              <button type="button" class="btn btn-outline" id="btn-load-start-demo" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
+                Khai Cuộc (R1)
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-load-endgame-demo" style="padding: 0.3rem 0.55rem; font-size: 0.72rem;">
+                Mẫu Mất AAA+
               </button>
             </div>
           </div>
@@ -608,14 +628,14 @@
           <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="form-group">
               <label>Lợi nhuận lũy kế (Net Income €)</label>
-              <input type="number" id="val-profit" class="form-control" value="21314.85" step="1000" />
+              <input type="number" id="val-profit" class="form-control" value="85000" step="2000" />
             </div>
             <div class="form-group">
-              <label>Số ngày đã chạy (Elapsed Days)</label>
-              <input type="number" id="val-elapsed" class="form-control" value="20" min="1" max="120" />
+              <label>Số ngày đã chạy (Hết H5 = 50 ngày)</label>
+              <input type="number" id="val-elapsed" class="form-control" value="50" min="1" max="120" />
             </div>
             <div class="form-group">
-              <label>Chuẩn Năm Tài Chính (8 Hiệp = 80 Ngày)</label>
+              <label title="SAP ERPsim luôn nhân quy đổi theo 80 ngày/năm tài chính (dù giải đấu dừng ở Hiệp 5!). Giữ nguyên số 8!">Hằng số Năm SAP (Luôn giữ = 8)</label>
               <input type="number" id="val-rounds" class="form-control" value="8" min="1" max="12" />
             </div>
             <div class="form-group">
@@ -1060,7 +1080,7 @@
     </div>
   </div>
 
-  <script src="erpsim_engine.js?v=20261202c"></script>
-  <script src="app.js?v=20261202c"></script>
+  <script src="erpsim_engine.js?v=20261203a"></script>
+  <script src="app.js?v=20261203a"></script>
 </body>
 </html>
